@@ -1,9 +1,6 @@
-/* VOICE friendly lab tool: calm, clear, plain words; a quiet bio feel
-   IDEA a tidy lab notebook app: menu of tools on the left, one tool at a time, answer in a mint result card
-   PICTURE each tool's live result drawn large: tubes, wells, plate map, curves
-   COLOUR white ground, ink #10282f, green #00875a answers, blue #1f63d6 pictures and links, mint #eef8f4 result card
-   TYPE Figtree 700 headings + Figtree text, tabular figures in results
-   LAYOUT sidebar menu (≥ 960px) or top bar with menu sheet; tool = inputs card + sticky result card; phone stacks with a result bar */
+/* Lab bench styles. Font: Figtree (SIL Open Font License 1.1, see fonts/OFL.txt), served locally. */
+@font-face{font-family:Figtree;font-style:normal;font-display:swap;font-weight:300 900;src:url(fonts/figtree-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Figtree;font-style:normal;font-display:swap;font-weight:300 900;src:url(fonts/figtree-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{color-scheme:light;--bg:#ffffff;--side:#f5faf8;--mint:#eef8f4;--ink:#10282f;--mut:#56707a;--line:#dbe7e4;--green:#00875a;--green2:#00a36d;--blue:#1f63d6;--warn:#8a4b00;--warnbg:#fff4e2;--r:14px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}

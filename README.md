@@ -16,6 +16,7 @@ Double-click **`lab-bench.html`**. It is one file with everything inside, so it 
 | `design.js` | Experiment-design maths: plate maps, dose series, factorial designs, sample size. |
 | `app.js`, `styles.css`, `index.html` | The page. Open `index.html` in a browser. |
 | `lab-bench.html` | Single-file build of the page (from `npm run build`). |
+| `fonts/` | Figtree font files and their licence (SIL OFL 1.1), served locally so the page makes no outside requests. |
 | `build.js` | Makes `lab-bench.html` by inlining the CSS and scripts. |
 | `test/calc.test.js` | 86 checks against textbook and reference answers. Run `npm test` (needs Node.js). |
 

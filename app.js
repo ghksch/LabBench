@@ -900,7 +900,7 @@ function menuHTML() {
 }
 function homeHTML() {
   const card = (t) => '<a class="cardlink" href="#' + t.id + '" data-q="' + esc((t.title + ' ' + t.short + ' ' + (t.grp || '')).toLowerCase()) + '"><span class="ic">' + icon(t.icon, 22) + '</span><span><b>' + esc(t.title) + '</b><span>' + esc(t.short) + '</span></span></a>';
-  return '<div class="hero"><h1>What do you want to work out?</h1><p>Calculators for the bench and tools to plan experiments. Every answer shows how it was worked out, and your inputs stay in this browser.</p>' +
+  return '<div class="hero"><h1>Make the math part easy.</h1><p>Calculators for the bench and tools to plan experiments. Every answer shows how it was worked out, and your inputs stay in this browser.</p>' +
     '<input type="search" class="search" id="q" placeholder="Search, e.g. PBS, dilution, plate" aria-label="Search tools"></div>' +
     SECTIONS.map((s) => '<h2 class="sect">' + s + '<small>' + (s === S_CALC ? 'quick answers at the bench' : 'plan before you pipette') + '</small></h2><div class="cards">' + TOOLS.filter((t) => t.sec === s).map(card).join('') + '</div>').join('') +
     '<h2 class="sect">Simulator<small>in preparation</small></h2><div class="cards"><a class="cardlink off" href="#simulator"><span class="ic">' + icon('simulator', 22) + '</span><span><b>Experiment simulator <span class="tbd">In preparation</span></b><span>Try an experiment on screen before using real cells and reagents.</span></span></a></div>';
@@ -912,10 +912,10 @@ function route() {
   drawFn = null; roFig.disconnect();
   if (tool) { renderTool(tool); document.title = tool.title + ' · Lab bench'; }
   else if (h === 'simulator') {
-    view.innerHTML = '<div class="tbdpage"><span class="pill">In preparation</span><h1>Experiment simulator</h1><p>In preparation. The idea: try out an experiment on screen, such as cell growth under different seeding densities or a buffer’s pH drift with temperature, before using real cells and reagents. It will reuse the same maths as the calculators.</p><p><a href="#home">Back to all tools</a></p></div>';
+    view.innerHTML = '<div class="tbdpage"><span class="pill">In preparation</span><h1>Experiment simulator</h1><p>In preparation. The concept behind Lab Simulator is to try out an experiment on screen, before using real cells and reagents. This might help you save time and other resources.</p><p><a href="#home">Back to all tools</a></p></div>';
     document.title = 'Simulator · Lab bench';
   } else {
-    view.innerHTML = homeHTML(); document.title = 'Lab bench';
+    view.innerHTML = homeHTML(); document.title = 'Lab bench · lab calculators and experiment design';
     const q = $('#q');
     q.addEventListener('input', () => { const s = q.value.trim().toLowerCase(); for (const c of view.querySelectorAll('.cardlink[data-q]')) c.classList.toggle('hide', !!s && !c.dataset.q.includes(s)); });
   }
