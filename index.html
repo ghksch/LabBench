@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab bench calculator</title>
+<meta name="claude:search" content="A lab bench calculator for biochemistry and cell culture. Work out how much powder to weigh from molecular weight, C1V1 and serial dilutions, cell counts and seeding volumes, seeding plans from cell-line doubling times, Henderson–Hasselbalch buffer recipes, and DNA, RNA or protein concentration from absorbance. Styled like a precision instrument with large live readouts and the worked sum under each answer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for the bench: calm, exact, nothing decorative
+   IDEA a precision lab instrument: aluminium body, black type, one orange pointer for the answer
+   PICTURE each calculator's live result drawn large: tubes, plate wells, growth curve, buffer curve
+   COLOUR aluminium #e9eaec ground, white panels, black ink, orange #ff4f00 for results; night #141517
+   TYPE Geist 600 display + Geist text, tabular figures in readouts
+   LAYOUT title and tab strip across the top; inputs left, sticky readout right; phone: readout above inputs */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#ffffff,#1d1f22);--ink:light-dark(#111214,#ececec);--mut:light-dark(#5b5f66,#a3a7ad);--line:light-dark(#cfd1d5,#33363b);--acc:light-dark(#e64600,#ff6a2b);--accs:light-dark(#ffe3d6,#4a2414);--liq:light-dark(#ff4f00,#ff6a2b);--warn:light-dark(#8a4b00,#ffc27a);--warnbg:light-dark(#fff1dc,#3a2a12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:28px 0 12px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;font-weight:650;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;color:var(--mut);max-width:62ch}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink);margin-top:14px}
+nav .row{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:none;font:inherit;font-weight:550;background:none;border:0;color:var(--mut);padding:12px 14px;min-height:44px;cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
+nav button:hover{color:var(--ink)}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+section.calc{display:none;padding:22px 0 40px}
+section.calc.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}
+h2{font-size:24px;line-height:1.15;letter-spacing:-.01em;margin:0 0 4px;font-weight:650}
+.lede{color:var(--mut);margin:0 0 16px;font-size:15px}
+form{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+fieldset{border:0;padding:0;margin:0 0 6px}
+legend{font-weight:600;font-size:15px;padding:0;margin:10px 0 6px}
+.f{display:block;margin:0 0 12px}
+.f>span{display:block;font-size:14px;font-weight:550;margin-bottom:4px}
+.f small,.hint{display:block;color:var(--mut);font-size:13px;margin-top:3px}
+.in{display:flex;gap:6px}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:8px 10px}
+input{width:100%;font-variant-numeric:tabular-nums}
+.in select{flex:none;width:auto;max-width:9.5em}
+select.full{width:100%}
+input:disabled{background:var(--accs);border-color:var(--acc);color:var(--ink);font-weight:600}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:14px}
+.seg label{flex:1 1 auto;position:relative}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 10px;font-size:14px;font-weight:550;text-align:center;cursor:pointer;color:var(--mut)}
+.seg input:checked+span{background:var(--ink);color:var(--bg)}
+.seg input:focus-visible+span{outline:3px solid var(--acc);outline-offset:-3px}
+.out{position:sticky;top:64px;background:var(--panel);border:1px solid var(--line);border-top:6px solid var(--acc);border-radius:10px;padding:18px 18px 16px}
+.lab{font-size:14px;color:var(--mut);font-weight:550;margin:0}
+.big{font-size:clamp(36px,5.5vw,60px);line-height:1.02;font-weight:650;letter-spacing:-.025em;font-variant-numeric:tabular-nums;margin:2px 0 6px;color:var(--acc);overflow-wrap:anywhere}
+.big small{font-size:.5em;color:var(--ink);font-weight:550;letter-spacing:0}
+.steps{margin:10px 0 0;padding-left:1.3em}
+.steps li{margin:4px 0}
+.steps b,.nw{white-space:nowrap}
+.sum{margin-top:12px;padding:10px 12px;border-left:3px solid var(--ink);background:var(--bg);font-size:14px;overflow-wrap:anywhere}
+.sum b{font-weight:600}
+.err{display:none;margin:8px 0 0;padding:10px 12px;border-radius:6px;background:var(--warnbg);color:var(--warn);font-size:14px;font-weight:550}
+.out.bad .err{display:block}
+.out.bad .res{opacity:.25}
+.note{margin:10px 0 0;padding:8px 12px;border-radius:6px;background:var(--warnbg);color:var(--warn);font-size:14px}
+.note:empty{display:none}
+.tools{display:flex;justify-content:flex-end;margin-top:12px}
+.copy{font:inherit;font-size:14px;font-weight:550;min-height:40px;padding:6px 14px;border-radius:6px;border:1px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+.copy:hover{background:var(--ink);color:var(--bg)}
+.fig{position:relative;min-height:220px;margin:12px 0 4px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:13px Geist,system-ui,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.tube{display:grid;grid-template-columns:70px minmax(0,1fr);gap:16px;align-items:stretch;margin:12px 0}
+.tb{height:190px;border:2px solid var(--ink);border-top:0;border-radius:0 0 30px 30px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:var(--bg)}
+.tb .d{background:color-mix(in srgb,var(--liq) 14%,transparent)}
+.tb .s{background:var(--liq)}
+.tleg{display:flex;flex-direction:column;justify-content:flex-end;gap:10px;font-size:15px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.plate{display:grid;gap:4px;padding:10px;border:2px solid var(--ink);border-radius:10px;margin:12px 0 4px;max-width:420px}
+.plate i{aspect-ratio:1;border-radius:50%;border:1.5px solid var(--line)}
+.plate i.on{background:var(--liq);border-color:var(--liq)}
+.flask{height:80px;border:2px solid var(--ink);border-radius:12px;margin:12px 0 4px;max-width:420px;background:color-mix(in srgb,var(--liq) 30%,transparent)}
+.meter{margin:10px 0}
+.meter .t{display:flex;justify-content:space-between;font-size:14px;gap:10px}
+.meter .bar{position:relative;height:12px;border-radius:6px;background:var(--bg);border:1px solid var(--line);margin-top:4px}
+.meter .ok{position:absolute;top:0;bottom:0;background:color-mix(in srgb,#2e9b5f 30%,transparent)}
+.meter .p{position:absolute;top:-5px;width:4px;height:20px;margin-left:-2px;background:var(--acc);border-radius:2px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:10px}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mut)}
+.scroll{overflow-x:auto}
+.hide{display:none!important}
+details{margin-top:14px;font-size:14px;color:var(--mut)}
+summary{cursor:pointer;font-weight:550;color:var(--ink);min-height:32px}
+footer{padding:10px 0 36px;color:var(--mut);font-size:13px}
+footer a{color:inherit}
+@media(max-width:860px){section.calc.on{grid-template-columns:minmax(0,1fr)}.out{position:static;order:-1}}
+@media(max-width:420px){.two{grid-template-columns:minmax(0,1fr)}.in select{max-width:7.5em}}
+@media(prefers-reduced-motion:no-preference){.tb div,.plate i,.meter .p{transition:all .25s ease}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Lab bench calculator</h1>
+  <p>Seven everyday calculations with the working shown. Numbers accept a comma or a point, and 1.2e6 or 1.2x10^6 for big counts. Your last inputs stay in this browser.</p>
+</header>
+<nav aria-label="Calculators"><div class="row" role="tablist">
+  <button role="tab" data-t="weigh">Weigh powder</button>
+  <button role="tab" data-t="dilute">Dilute C1V1</button>
+  <button role="tab" data-t="serial">Serial dilution</button>
+  <button role="tab" data-t="seed">Count &amp; seed</button>
+  <button role="tab" data-t="growth">Plan by growth</button>
+  <button role="tab" data-t="buffer">Buffer recipe</button>
+  <button role="tab" data-t="absorb">Absorbance</button>
+</div></nav>
+
+<!-- 1. Weigh -->
+<section class="calc" id="p-weigh">
+<form>
+  <h2>Weigh powder from molecular weight</h2>
+  <p class="lede">Mass = concentration × volume × molecular weight.</p>
+  <div class="seg" role="radiogroup">
+    <label><input type="radio" name="w-mode" id="w-m1" value="mass" checked><span>How much to weigh</span></label>
+    <label><input type="radio" name="w-mode" id="w-m2" value="conc"><span>What did I make?</span></label>
+  </div>
+  <label class="f"><span>Chemical</span><select class="full" id="w-r"></select></label>
+  <label class="f"><span>Molecular weight (g/mol)</span><input id="w-mw" inputmode="decimal" value="121.14"><small>Use the MW on your bottle: hydrates weigh more.</small></label>
+  <label class="f" id="w-cbox"><span>Concentration you want</span><div class="in"><input id="w-c" inputmode="decimal" value="0.5"><select id="w-cu" data-u="molar" data-d="M"></select></div></label>
+  <label class="f hide" id="w-mbox"><span>Mass you weighed</span><div class="in"><input id="w-g" inputmode="decimal" value="30.29"><select id="w-gu" data-u="mass" data-d="g"></select></div></label>
+  <label class="f"><span>Final volume</span><div class="in"><input id="w-v" inputmode="decimal" value="500"><select id="w-vu" data-u="vol" data-d="mL"></select></div></label>
+  <label class="f"><span>Purity (%)</span><input id="w-p" inputmode="decimal" value="100"><small>Leave at 100 unless the label says otherwise.</small></label>
+</form>
+<div class="out" id="o-weigh">
+  <div class="res">
+    <p class="lab" id="w-lab">Weigh out</p>
+    <div class="big" id="w-big">–</div>
+    <ol class="steps" id="w-steps"></ol>
+    <div class="sum" id="w-sum"></div>
+    <div class="tools"><button class="copy" type="button" data-src="w">Copy recipe</button></div>
+  </div>
+  <p class="err"></p>
+</div>
+</section>
+
+<!-- 2. Dilute -->
+<section class="calc" id="p-dilute">
+<form>
+  <h2>Dilute a stock (C1V1 = C2V2)</h2>
+  <p class="lede">Fill in three values; the shaded box is worked out.</p>
+  <label class="f"><span>Work out</span><select class="full" id="d-solve">
+    <option value="v1">How much stock to take (V1)</option>
+    <option value="v2">Final volume I can make (V2)</option>
+    <option value="c2">Final concentration (C2)</option>
+    <option value="c1">Stock concentration I need (C1)</option>
+  </select></label>
+  <div class="two">
+    <label class="f"><span>Stock concentration C1</span><div class="in"><input id="d-c1" inputmode="decimal" value="10"><select id="d-c1u" data-u="conc" data-d="mM"></select></div></label>
+    <label class="f"><span>Stock volume V1</span><div class="in"><input id="d-v1" inputmode="decimal" value="10"><select id="d-v1u" data-u="vol" data-d="µL"></select></div></label>
+    <label class="f"><span>Final concentration C2</span><div class="in"><input id="d-c2" inputmode="decimal" value="100"><select id="d-c2u" data-u="conc" data-d="µM"></select></div></label>
+    <label class="f"><span>Final volume V2</span><div class="in"><input id="d-v2" inputmode="decimal" value="1"><select id="d-v2u" data-u="vol" data-d="mL"></select></div></label>
+  </div>
+  <p class="hint">Units can differ (mM stock to µM final), but both concentrations must be molar, both mass per volume, or both × (like 10× PBS).</p>
+</form>
+<div class="out" id="o-dilute">
+  <div class="res">
+    <p class="lab" id="d-lab">Take</p>
+    <div class="big" id="d-big">–</div>
+    <div class="tube" id="d-pic"><div class="tb"><div class="d" id="d-dh"></div><div class="s" id="d-sh"></div></div><div class="tleg" id="d-leg"></div></div>
+    <div class="sum" id="d-sum"></div>
+    <div class="tools"><button class="copy" type="button" data-src="d">Copy</button></div>
+  </div>
+  <p class="err"></p>
+</div>
+</section>
+
+<!-- 3. Serial -->
+<section class="calc" id="p-serial">
+<form>
+  <h2>Serial dilution</h2>
+  <p class="lede">Same diluent in every tube, then carry a fixed volume from tube to tube.</p>
+  <label class="f"><span>Starting concentration</span><div class="in"><input id="s-c0" inputmode="decimal" value="1"><select id="s-cu" data-u="conc" data-d="mg/mL"></select></div></label>
+  <div class="two">
+    <label class="f"><span>Dilution factor per step</span><input id="s-f" inputmode="decimal" value="10"><small>2 for 1:2, 10 for 1:10</small></label>
+    <label class="f"><span>Number of tubes</span><input id="s-n" inputmode="numeric" value="6"></label>
+  </div>
+  <label class="f"><span>Volume wanted in each tube</span><div class="in"><input id="s-v" inputmode="decimal" value="900"><select id="s-vu" data-u="vol" data-d="µL"></select></div></label>
+</form>
+<div class="out" id="o-serial">
+  <div class="res">
+    <p class="lab">Carry forward from tube to tube</p>
+    <div class="big" id="s-big">–</div>
+    <div class="fig" style="min-height:170px"><svg id="s-svg" role="img" aria-label="Tubes getting paler with each dilution"></svg></div>
+    <ol class="steps" id="s-steps"></ol>
+    <div class="scroll"><table id="s-tab"></table></div>
+    <div class="sum" id="s-sum"></div>
+    <div class="tools"><button class="copy" type="button" data-src="s">Copy</button></div>
+  </div>
+  <p class="err"></p>
+</div>
+</section>
+
+<!-- 4. Count & seed -->
+<section class="calc" id="p-seed">
+<form>
+  <h2>Count cells and seed a plate</h2>
+  <p class="lede">From your count to the volumes you pipette.</p>
+  <fieldset><legend>Your cell count</legend>
+  <div class="seg" role="radiogroup">
+    <label><input type="radio" name="c-mode" id="c-m1" value="known" checked><span>I know cells/mL</span></label>
+    <label><input type="radio" name="c-mode" id="c-m2" value="hemo"><span>Haemocytometer</span></label>
+  </div>
+  <label class="f" id="c-kbox"><span>Cells per mL in your tube</span><input id="c-k" inputmode="decimal" value="1.2e6"></label>
+  <div id="c-hbox" class="hide">
+    <div class="two">
+      <label class="f"><span>Average cells per large square</span><input id="c-sq" inputmode="decimal" value="50"></label>
+      <label class="f"><span>Dilution in trypan blue</span><input id="c-df" inputmode="decimal" value="2"><small>1:1 mix = 2</small></label>
+      <label class="f"><span>Live cells counted</span><input id="c-live" inputmode="decimal" value="180"></label>
+      <label class="f"><span>Dead (blue) cells</span><input id="c-dead" inputmode="decimal" value="12"></label>
+    </div>
+    <p class="hint">Neubauer chamber: one large square holds 0.1 µL, so cells/mL = average × dilution × 10⁴. Count live cells only for seeding.</p>
+  </div>
+  </fieldset>
+  <fieldset><legend>What you are seeding</legend>
+  <label class="f"><span>Vessel</span><select class="full" id="c-ves"></select><small id="c-area"></small></label>
+  <div class="two">
+    <label class="f"><span>Cells per well</span><input id="c-cpw" inputmode="decimal" value="1e4"></label>
+    <label class="f"><span>Number of wells</span><input id="c-w" inputmode="numeric" value="60"></label>
+    <label class="f"><span>Medium per well</span><div class="in"><input id="c-vpw" inputmode="decimal" value="100"><select id="c-vu" data-u="vol" data-d="µL"></select></div></label>
+    <label class="f"><span>Extra for pipetting loss (%)</span><input id="c-x" inputmode="decimal" value="10"></label>
+  </div>
+  </fieldset>
+</form>
+<div class="out" id="o-seed">
+  <div class="res">
+    <p class="lab">Mix</p>
+    <div class="big" id="c-big">–</div>
+    <div id="c-pic"></div>
+    <ol class="steps" id="c-steps"></ol>
+    <p class="note" id="c-note"></p>
+    <div class="sum" id="c-sum"></div>
+    <div class="tools"><button class="copy" type="button" data-src="c">Copy</button></div>
+  </div>
+  <p class="err"></p>
+</div>
+</section>
+
+<!-- 5. Growth -->
+<section class="calc" id="p-growth">
+<form>
+  <h2>Plan seeding by growth rate</h2>
+  <p class="lede">How many cells to seed today so they are ready on the day you need them.</p>
+  <label class="f"><span>Cell line</span><select class="full" id="g-line"></select></label>
+  <div class="two">
+    <label class="f"><span>Doubling time (h)</span><input id="g-td" inputmode="decimal" value="24"></label>
+    <label class="f"><span>Lag after seeding (h)</span><input id="g-lag" inputmode="decimal" value="12"><small>Time to attach and restart; often 12–24 h</small></label>
+  </div>
+  <label class="f"><span>Confluent density (cells/cm²)</span><input id="g-cd" inputmode="decimal" value="1.2e5"><small>Best: count a confluent well of your own cells once.</small></label>
+  <div class="seg" role="radiogroup">
+    <label><input type="radio" name="g-mode" id="g-m1" value="conf" checked><span>Target confluence</span></label>
+    <label><input type="radio" name="g-mode" id="g-m2" value="count"><span>Target cell number</span></label>
+  </div>
+  <label class="f"><span>Vessel</span><select class="full" id="g-ves"></select></label>
+  <div class="two">
+    <label class="f" id="g-pbox"><span>Confluence wanted (%)</span><input id="g-pct" inputmode="decimal" value="80"></label>
+    <label class="f hide" id="g-nbox"><span>Cells wanted per well</span><input id="g-n" inputmode="decimal" value="5e5"></label>
+    <label class="f"><span>Days until you use them</span><input id="g-d" inputmode="decimal" value="3"></label>
+  </div>
+</form>
+<div class="out" id="o-growth">
+  <div class="res">
+    <p class="lab" id="g-lab">Seed per well</p>
+    <div class="big" id="g-big">–</div>
+    <div class="fig"><svg id="g-svg" role="img" aria-label="Growth curve from seeding to the target day"></svg></div>
+    <ol class="steps" id="g-steps"></ol>
+    <p class="note" id="g-note"></p>
+    <div class="sum" id="g-sum"></div>
+    <details><summary>Typical values used for each cell line</summary><div class="scroll"><table id="g-tab"></table></div>
+    <p>Doubling times are typical published values, rounded; confluent densities are rough estimates (HeLa from Thermo Fisher's vessel table). Both change with medium, serum, passage and your lab, so edit them once you know your own.</p></details>
+    <div class="tools"><button class="copy" type="button" data-src="g">Copy</button></div>
+  </div>
+  <p class="err"></p>
+</div>
+</section>
+
+<!-- 6. Buffer -->
+<section class="calc" id="p-buffer">
+<form>
+  <h2>Buffer recipe (Henderson–Hasselbalch)</h2>
+  <p class="lede">pH = pKa + log([base] ÷ [acid]).</p>
+  <label class="f"><span>Buffer</span><select class="full" id="b-buf"></select></label>
+  <div class="two">
+    <label class="f"><span>Target pH</span><input id="b-ph" inputmode="decimal" value="7.4"></label>
+    <label class="f"><span>Temperature you use it at (°C)</span><input id="b-t" inputmode="decimal" value="25"></label>
+    <label class="f"><span>Buffer concentration</span><div class="in"><input id="b-c" inputmode="decimal" value="100"><select id="b-cu" data-u="molar" data-d="mM"></select></div></label>
+    <label class="f"><span>Volume</span><div class="in"><input id="b-v" inputmode="decimal" value="1"><select id="b-vu" data-u="vol" data-d="L"></select></div></label>
+  </div>
+</form>
+<div class="out" id="o-buffer">
+  <div class="res">
+    <p class="lab">Base : acid ratio</p>
+    <div class="big" id="b-big">–</div>
+    <div class="fig"><svg id="b-svg" role="img" aria-label="Share of base form against pH with the target marked"></svg></div>
+    <div id="b-recipes"></div>
+    <p class="note" id="b-note"></p>
+    <div class="sum" id="b-sum"></div>
+    <div class="tools"><button class="copy" type="button" data-src="b">Copy recipe</button></div>
+  </div>
+  <p class="err"></p>
+</div>
+</section>
+
+<!-- 7. Absorbance -->
+<section class="calc" id="p-absorb">
+<form>
+  <h2>Concentration from absorbance</h2>
+  <p class="lede">Beer–Lambert: A = ε × c × path length.</p>
+  <div class="seg" role="radiogroup">
+    <label><input type="radio" name="a-mode" id="a-m1" value="na" checked><span>DNA / RNA (A260)</span></label>
+    <label><input type="radio" name="a-mode" id="a-m2" value="prot"><span>Protein (A280)</span></label>
+  </div>
+  <div id="a-na">
+    <label class="f"><span>Type</span><select class="full" id="a-type">
+      <option value="dsDNA">Double-stranded DNA (50 µg/mL per A260)</option>
+      <option value="RNA">RNA (40)</option>
+      <option value="ssDNA">Single-stranded DNA (33)</option>
+      <option value="oligo">Oligo, own factor</option>
+    </select></label>
+    <label class="f hide" id="a-fbox"><span>µg/mL per 1.0 A260</span><input id="a-f" inputmode="decimal" value="33"></label>
+    <div class="two">
+      <label class="f"><span>A260</span><input id="a-260" inputmode="decimal" value="0.45"></label>
+      <label class="f"><span>A280</span><input id="a-280" inputmode="decimal" value="0.24"></label>
+      <label class="f"><span>A230 (optional)</span><input id="a-230" inputmode="decimal" value="0.21"></label>
+      <label class="f"><span>A320 background (optional)</span><input id="a-320" inputmode="decimal" value=""></label>
+      <label class="f"><span>Length, bp or nt (optional)</span><input id="a-len" inputmode="numeric" value="5000"><small>Gives molar concentration</small></label>
+    </div>
+  </div>
+  <div id="a-pr" class="hide">
+    <label class="f"><span>Method</span><select class="full" id="a-pm">
+      <option value="eps">Extinction coefficient ε and MW</option>
+      <option value="e1">E1% (absorbance of 10 mg/mL)</option>
+      <option value="wc">Unknown mix, correct for nucleic acid (Warburg–Christian)</option>
+      <option value="one">Rough: A280 of 1 ≈ 1 mg/mL</option>
+    </select></label>
+    <div id="a-epsbox">
+      <label class="f"><span>Protein</span><select class="full" id="a-prot"></select></label>
+      <div class="two">
+        <label class="f"><span>ε at 280 nm (M⁻¹ cm⁻¹)</span><input id="a-eps" inputmode="decimal" value="43824"></label>
+        <label class="f"><span>Molecular weight (Da)</span><input id="a-mw" inputmode="decimal" value="66430"></label>
+      </div>
+      <details><summary>Work out ε from the sequence</summary>
+        <div class="two" style="margin-top:8px">
+          <label class="f"><span>Trp (W)</span><input id="a-W" inputmode="numeric" value="2"></label>
+          <label class="f"><span>Tyr (Y)</span><input id="a-Y" inputmode="numeric" value="20"></label>
+          <label class="f"><span>Disulfide bonds</span><input id="a-C" inputmode="numeric" value="17"></label>
+        </div>
+        <p id="a-pace">ε = 5500·W + 1490·Y + 125·S–S (Pace et al., 1995)</p>
+        <button class="copy" type="button" id="a-use">Use this ε</button>
+      </details>
+    </div>
+    <label class="f hide" id="a-e1box"><span>E1% (1 cm)</span><input id="a-e1" inputmode="decimal" value="13.7"><small>IgG ≈ 13.7</small></label>
+    <div class="two">
+      <label class="f"><span>A280</span><input id="a-p280" inputmode="decimal" value="0.66"></label>
+      <label class="f hide" id="a-p260box"><span>A260</span><input id="a-p260" inputmode="decimal" value="0.30"></label>
+    </div>
+  </div>
+  <div class="two">
+    <label class="f"><span>Dilution before reading</span><input id="a-dil" inputmode="decimal" value="1"><small>1 if undiluted</small></label>
+    <label class="f"><span>Path length (cm)</span><input id="a-l" inputmode="decimal" value="1"><small>NanoDrop already reports per 1 cm</small></label>
+  </div>
+</form>
+<div class="out" id="o-absorb">
+  <div class="res">
+    <p class="lab" id="a-lab">Concentration</p>
+    <div class="big" id="a-big">–</div>
+    <div id="a-sub"></div>
+    <div id="a-meters"></div>
+    <div class="sum" id="a-sum"></div>
+    <div class="tools"><button class="copy" type="button" data-src="a">Copy</button></div>
+  </div>
+  <p class="err"></p>
+</div>
+</section>
+
+<footer>Calculations check against textbook answers (43 test cases). Real pH, cell growth and absorbance always vary a little: check with a pH meter, your own counts and your own controls.</footer>
+</div>
+
+<script src="calc.js"></script>
+<script>
+{
+const L = window.LabCalc;
+const $ = (id) => document.getElementById(id);
+const F = L.fmt, FA = L.fmtAuto;
+const KEY = 'labcalc.v1';
+const UNITSETS = {
+  molar: ['M', 'mM', 'µM', 'nM'],
+  conc: ['M', 'mM', 'µM', 'nM', 'mg/mL', 'µg/mL', 'ng/µL', '% w/v', '×'],
+  vol: ['L', 'mL', 'µL'],
+  mass: ['g', 'mg', 'µg'],
+};
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function num(id) {
+  const s = $(id).value.trim().replace(/\s/g, '').replace(',', '.').replace(/[x×*]10\^?/i, 'e');
+  return s === '' ? NaN : Number(s);
+}
+const val = (id) => $(id).value;
+const radio = (name) => document.querySelector('input[name="' + name + '"]:checked').value;
+const q = (id) => ({ value: num(id), unit: val(id + 'u') });
+
+// Fill selects
+for (const s of document.querySelectorAll('select[data-u]')) {
+  s.innerHTML = UNITSETS[s.dataset.u].map((u) => '<option' + (u === s.dataset.d ? ' selected' : '') + '>' + u + '</option>').join('');
+}
+$('w-r').innerHTML = '<option value="">Other (type MW)</option>' + L.REAGENTS.map(([n, mw]) => '<option value="' + mw + '"' + (n === 'Tris base' ? ' selected' : '') + '>' + esc(n) + ' · ' + mw + '</option>').join('');
+const vesOpts = (sel) => L.VESSELS.map((v) => '<option value="' + v.id + '"' + (v.id === sel ? ' selected' : '') + '>' + esc(v.name) + '</option>').join('');
+$('c-ves').innerHTML = vesOpts('96');
+$('g-ves').innerHTML = vesOpts('6');
+$('g-line').innerHTML = L.CELL_LINES.map((c) => '<option value="' + c.id + '">' + esc(c.name) + ' · about ' + c.td + ' h</option>').join('') + '<option value="">Other (type your own)</option>';
+$('g-tab').innerHTML = '<thead><tr><th>Cell line</th><th>Doubling (h)</th><th>Confluent (cells/cm²)</th></tr></thead><tbody>' +
+  L.CELL_LINES.map((c) => '<tr><td>' + esc(c.name) + '</td><td>' + c.td + '</td><td>' + F(c.confl, 2) + '</td></tr>').join('') + '</tbody>';
+$('b-buf').innerHTML = L.BUFFERS.map((b) => '<option value="' + b.id + '"' + (b.id === 'phosphate' ? ' selected' : '') + '>' + esc(b.name) + ' · pKa ' + b.pKa.toFixed(2) + '</option>').join('');
+$('a-prot').innerHTML = L.PROTEINS.map((p) => '<option value="' + p.id + '">' + esc(p.name) + '</option>').join('') + '<option value="">Other (type ε and MW)</option>';
+const ves = (id) => L.VESSELS.find((v) => v.id === val(id));
+
+// Restore saved inputs
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+for (const el of document.querySelectorAll('form input, form select')) {
+  const k = el.type === 'radio' ? el.name : el.id;
+  if (!(k in saved)) continue;
+  if (el.type === 'radio') el.checked = el.value === saved[k]; else el.value = saved[k];
+}
+function save() {
+  const o = {};
+  for (const el of document.querySelectorAll('form input, form select')) {
+    if (el.type === 'radio') { if (el.checked) o[el.name] = el.value; } else if (el.id && !el.disabled) o[el.id] = el.value;
+  }
+  try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
+}
+
+const show = (id, on) => $(id).classList.toggle('hide', !on);
+const li = (arr) => arr.map((s) => '<li>' + s + '</li>').join('');
+const copyText = {};
+
+function guard(key, fn) {
+  const box = $('o-' + key);
+  try { fn(); box.classList.remove('bad'); }
+  catch (e) { box.classList.add('bad'); box.querySelector('.err').textContent = e.message; }
+}
+
+// ---------- 1. Weigh ----------
+function weigh() {
+  const mode = radio('w-mode');
+  show('w-cbox', mode === 'mass'); show('w-mbox', mode === 'conc');
+  const mw = num('w-mw'), vol = num('w-v'), vu = val('w-vu'), pur = num('w-p') || 100;
+  const vtxt = F(vol) + ' ' + vu;
+  if (mode === 'mass') {
+    const c = num('w-c'), cu = val('w-cu');
+    const r = L.massToWeigh({ conc: c, concUnit: cu, vol, volUnit: vu, mw, purity: pur });
+    $('w-lab').textContent = 'Weigh out';
+    $('w-big').textContent = FA(r.grams, 'mass', 4);
+    $('w-steps').innerHTML = li(['Weigh <b>' + FA(r.grams, 'mass', 4) + '</b> (' + FA(r.mol, 'molar') .replace('M', 'mol') + ').',
+      'Dissolve in about 80 % of the final volume.', 'Adjust pH if needed, then top up to <b>' + vtxt + '</b>.']);
+    $('w-sum').innerHTML = '<b>' + F(c) + ' ' + cu + '</b> × <b>' + vtxt + '</b> × <b>' + F(mw, 5) + ' g/mol</b>' + (pur < 100 ? ' ÷ ' + F(pur) + ' %' : '') + ' = <b>' + FA(r.grams, 'mass', 4) + '</b>';
+    copyText.w = 'Weigh ' + FA(r.grams, 'mass', 4) + ' (MW ' + mw + ') for ' + vtxt + ' of ' + F(c) + ' ' + cu;
+  } else {
+    const g = num('w-g'), gu = val('w-gu');
+    const r = L.molarityFromMass({ mass: g, massUnit: gu, vol, volUnit: vu, mw, purity: pur });
+    $('w-lab').textContent = 'You made';
+    $('w-big').textContent = FA(r.molar, 'molar', 4);
+    $('w-steps').innerHTML = li(['That is ' + FA(r.mol, 'molar').replace('M', 'mol') + ' in ' + vtxt + '.']);
+    $('w-sum').innerHTML = '<b>' + F(g) + ' ' + gu + '</b> ÷ <b>' + F(mw, 5) + ' g/mol</b> ÷ <b>' + vtxt + '</b> = <b>' + FA(r.molar, 'molar', 4) + '</b>';
+    copyText.w = F(g) + ' ' + gu + ' in ' + vtxt + ' = ' + FA(r.molar, 'molar', 4);
+  }
+}
+$('w-r').addEventListener('change', () => { if (val('w-r')) $('w-mw').value = val('w-r'); });
+
+// ---------- 2. Dilute ----------
+function dilute() {
+  const solve = val('d-solve');
+  for (const k of ['c1', 'v1', 'c2', 'v2']) $('d-' + k).disabled = k === solve;
+  const args = { solve };
+  for (const k of ['c1', 'v1', 'c2', 'v2']) if (k !== solve) args[k] = q('d-' + k);
+  const r = L.dilution(args);
+  const fam = solve[0] === 'v' ? 'volume' : L.unitInfo(args[solve === 'c1' ? 'c2' : 'c1'].unit).family;
+  const outU = val('d-' + solve + 'u');
+  const outV = L.fromBase(r.base, L.unitInfo(outU).family === fam ? outU : outU);
+  $('d-' + solve).value = F(outV, 4);
+  const v1 = solve === 'v1' ? r.base : L.toBase(args.v1.value, args.v1.unit);
+  const v2 = solve === 'v2' ? r.base : L.toBase(args.v2.value, args.v2.unit);
+  const dil = v2 - v1;
+  const fold = v2 / v1;
+  $('d-sh').style.height = Math.max(3, 100 / fold) + '%';
+  $('d-dh').style.height = (100 - Math.max(3, 100 / fold)) + '%';
+  $('d-leg').innerHTML = '<div><span class="sw" style="background:color-mix(in srgb,var(--liq) 14%,transparent);border:1px solid var(--line)"></span>Diluent <b class="nw">' + FA(dil, 'volume') + '</b></div><div><span class="sw" style="background:var(--liq)"></span>Stock <b class="nw">' + FA(v1, 'volume') + '</b></div><div>Total <b class="nw">' + FA(v2, 'volume') + '</b>, a ' + F(fold) + '-fold dilution</div>';
+  const C = (k) => k === solve ? '<b>?</b>' : '<b>' + F(args[k].value) + ' ' + args[k].unit + '</b>';
+  if (solve === 'v1' || solve === 'v2') {
+    $('d-lab').textContent = solve === 'v1' ? 'Take stock' : 'Final volume';
+    $('d-big').innerHTML = esc(FA(r.base, 'volume')) + (solve === 'v1' ? ' <small>+ ' + esc(FA(dil, 'volume')) + ' diluent</small>' : '');
+    copyText.d = 'Mix ' + FA(v1, 'volume') + ' stock + ' + FA(dil, 'volume') + ' diluent (total ' + FA(v2, 'volume') + ')';
+  } else {
+    $('d-lab').textContent = solve === 'c2' ? 'Final concentration' : 'Stock concentration needed';
+    $('d-big').textContent = F(outV, 4) + ' ' + outU;
+    copyText.d = (solve === 'c2' ? 'Final concentration ' : 'Stock needed ') + F(outV, 4) + ' ' + outU;
+  }
+  $('d-sum').innerHTML = 'C1 × V1 = C2 × V2 → ' + C('c1') + ' × ' + C('v1') + ' = ' + C('c2') + ' × ' + C('v2') + ', so ' + solve.toUpperCase() + ' = <b>' + F(outV, 4) + ' ' + outU + '</b>';
+}
+
+// ---------- 3. Serial ----------
+function serial() {
+  const c0 = num('s-c0'), cu = val('s-cu'), D = num('s-f'), n = Math.round(num('s-n'));
+  const V = L.toBase(num('s-v'), val('s-vu'));
+  const r = L.serialDilution({ c0, factor: D, steps: n, volPerTube: V });
+  $('s-big').textContent = FA(r.transfer, 'volume');
+  $('s-steps').innerHTML = li(['Put <b>' + FA(V, 'volume') + '</b> diluent in each of ' + n + ' tubes (' + FA(r.totalDiluent, 'volume') + ' in total).',
+    'Move <b>' + FA(r.transfer, 'volume') + '</b> of stock into tube 1, mix well.',
+    'Move <b>' + FA(r.transfer, 'volume') + '</b> from each tube to the next, with a fresh tip and mixing each time.',
+    'Remove ' + FA(r.transfer, 'volume') + ' from the last tube so all hold ' + FA(V, 'volume') + '.']);
+  $('s-tab').innerHTML = '<thead><tr><th>Tube</th><th>Dilution</th><th>Concentration</th></tr></thead><tbody>' +
+    r.tubes.map((t) => '<tr><td>' + t.n + '</td><td>1:' + F(t.fold) + '</td><td>' + F(t.conc) + ' ' + esc(cu) + '</td></tr>').join('') + '</tbody>';
+  $('s-sum').innerHTML = 'Transfer = volume per tube ÷ (factor − 1) = <b>' + FA(V, 'volume') + '</b> ÷ ' + F(D - 1) + ' = <b>' + FA(r.transfer, 'volume') + '</b>. Tube n = start ÷ ' + F(D) + 'ⁿ.';
+  copyText.s = n + ' tubes with ' + FA(V, 'volume') + ' diluent; carry ' + FA(r.transfer, 'volume') + ' (1:' + F(D) + ' each). ' + r.tubes.map((t) => 'T' + t.n + ' ' + F(t.conc) + ' ' + cu).join(', ');
+  drawTubes(c0, r.tubes, cu);
+}
+function drawTubes(c0, tubes, cu) {
+  const s = $('s-svg'), W = s.clientWidth, H = s.clientHeight;
+  if (!W) return;
+  const all = [{ n: 'Stock', conc: c0 }].concat(tubes);
+  const k = all.length, gap = W / k, tw = Math.min(34, gap * 0.55), th = H - 56;
+  const lmax = Math.log10(c0), lmin = Math.log10(all[k - 1].conc);
+  const step = W < 520 && k > 6 ? 2 : 1;
+  s.innerHTML = all.map((t, i) => {
+    const x = gap * i + gap / 2 - tw / 2;
+    const op = k > 1 ? 0.12 + 0.88 * (Math.log10(t.conc) - lmin) / ((lmax - lmin) || 1) : 1;
+    const liq = th * 0.72;
+    const lab = i % step === 0 || i === k - 1 ? '<text x="' + (x + tw / 2) + '" y="' + (th + 22) + '" text-anchor="middle">' + (i ? 'T' + i : 'Stock') + '</text><text x="' + (x + tw / 2) + '" y="' + (th + 40) + '" text-anchor="middle" style="fill:var(--ink)">' + esc(F(t.conc, 2)) + '</text>' : '';
+    return '<path d="M' + x + ' 4 v' + (th - tw / 2) + ' a' + tw / 2 + ' ' + tw / 2 + ' 0 0 0 ' + tw + ' 0 v' + (-(th - tw / 2)) + '" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>' +
+      '<path d="M' + (x + 2) + ' ' + (th - liq) + ' v' + (liq - tw / 2) + ' a' + (tw / 2 - 2) + ' ' + (tw / 2 - 2) + ' 0 0 0 ' + (tw - 4) + ' 0 v' + (-(liq - tw / 2)) + 'z" fill="var(--liq)" fill-opacity="' + op.toFixed(2) + '"/>' + lab;
+  }).join('');
+}
+
+// ---------- 4. Count & seed ----------
+function seed() {
+  const mode = radio('c-mode');
+  show('c-kbox', mode === 'known'); show('c-hbox', mode === 'hemo');
+  let stock, countTxt = '', viaTxt = '';
+  if (mode === 'hemo') {
+    stock = L.hemocytometer({ avgPerSquare: num('c-sq'), dilution: num('c-df') });
+    countTxt = 'Count: ' + F(num('c-sq')) + ' × ' + F(num('c-df')) + ' × 10⁴ = <b>' + F(stock) + ' cells/mL</b>. ';
+    const live = num('c-live'), dead = num('c-dead');
+    if (live >= 0 && dead >= 0 && live + dead > 0) {
+      const v = L.viability(live, dead);
+      viaTxt = 'Viability ' + F(v, 3) + ' %' + (v < 90 ? ' (below 90 %: check your cells).' : '.');
+    }
+  } else stock = num('c-k');
+  const v = ves('c-ves');
+  $('c-area').textContent = v ? 'Growth area ' + v.area + ' cm² per well, about ' + v.mediumMl + ' mL medium' : '';
+  const cpw = num('c-cpw'), wells = Math.round(num('c-w'));
+  const vpw = L.toBase(num('c-vpw'), val('c-vu'));
+  const r = L.seeding({ stockPerMl: stock, cellsPerWell: cpw, volPerWell: vpw, wells, extraPct: num('c-x') || 0 });
+  $('c-big').innerHTML = esc(FA(r.suspension, 'volume')) + ' <small>cells + ' + esc(FA(r.medium, 'volume')) + ' medium</small>';
+  $('c-steps').innerHTML = li(['Mix <b>' + FA(r.suspension, 'volume') + '</b> of cell suspension with <b>' + FA(r.medium, 'volume') + '</b> medium (' + FA(r.totalVol, 'volume') + ' total, ' + F(r.neededPerMl) + ' cells/mL).',
+    'Mix gently, then add <b>' + FA(vpw, 'volume') + '</b> to each of ' + wells + ' wells.', v ? 'That is ' + F(cpw / v.area) + ' cells/cm² on a ' + esc(v.name) + '.' : '']);
+  $('c-note').textContent = (r.ok ? '' : 'Your cells are too dilute: spin them down and resuspend in less than ' + FA(r.totalVol, 'volume') + ', count again, then recalculate. ') + viaTxt;
+  $('c-sum').innerHTML = countTxt + 'Cells needed = ' + F(cpw) + ' × ' + wells + ' wells × ' + F(1 + (num('c-x') || 0) / 100) + ' = <b>' + F(r.totalCells) + '</b>; ÷ <b>' + F(stock) + ' cells/mL</b> = <b>' + FA(r.suspension, 'volume') + '</b>';
+  copyText.c = 'Mix ' + FA(r.suspension, 'volume') + ' cells (' + F(stock) + '/mL) + ' + FA(r.medium, 'volume') + ' medium; ' + FA(vpw, 'volume') + ' per well × ' + wells + ' (' + F(cpw) + ' cells/well)';
+  const pw = v ? v.wells : 1;
+  if (pw > 1) {
+    const cols = { 96: 12, 48: 8, 24: 6, 12: 4, 6: 3 }[pw];
+    $('c-pic').innerHTML = '<div class="plate" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))" aria-label="' + Math.min(wells, pw) + ' wells filled">' +
+      Array.from({ length: pw }, (_, i) => '<i class="' + (i < wells ? 'on' : '') + '"></i>').join('') + '</div>' +
+      (wells > pw ? '<p class="hint">' + F(wells / pw, 2) + ' plates</p>' : '');
+  } else $('c-pic').innerHTML = '<div class="flask"></div>';
+}
+
+// ---------- 5. Growth ----------
+let gLast = null;
+function growth() {
+  const mode = radio('g-mode');
+  show('g-pbox', mode === 'conf'); show('g-nbox', mode === 'count');
+  const td = num('g-td'), lag = num('g-lag') || 0, cd = num('g-cd'), days = num('g-d'), v = ves('g-ves');
+  const hours = days * 24;
+  let n0, target, pctEnd;
+  if (mode === 'conf') {
+    const r = L.seedForConfluence({ area: v.area, confluentPerCm2: cd, pct: num('g-pct'), hours, td, lag });
+    n0 = r.n0; target = r.target; pctEnd = num('g-pct');
+  } else {
+    target = num('g-n'); n0 = L.seedForTarget({ target, hours, td, lag }); pctEnd = 100 * target / (v.area * cd);
+  }
+  const startPct = 100 * n0 / (v.area * cd);
+  const tFull = L.hoursToConfluence({ n0, area: v.area, confluentPerCm2: cd, pct: 100, td, lag });
+  const line = L.CELL_LINES.find((c) => c.id === val('g-line'));
+  const unit = v.wells > 1 ? 'well' : esc(v.name.replace(/ (plate|dish|flask)$/, ''));
+  $('g-lab').textContent = 'Seed per ' + (v.wells > 1 ? 'well' : v.name);
+  $('g-big').innerHTML = esc(F(n0)) + ' <small>cells</small>';
+  $('g-steps').innerHTML = li(['That is ' + F(n0 / v.area) + ' cells/cm², about ' + F(startPct, 2) + ' % confluent at the start.',
+    'After ' + F(days) + ' days: about <b>' + F(target) + ' cells</b>, ' + F(pctEnd, 3) + ' % confluent.',
+    'Fully confluent after about <b>' + F(tFull / 24, 2) + ' days</b>.']);
+  const notes = [];
+  if (pctEnd > 80) notes.push('Above about 80 % confluence growth slows (contact inhibition), so real counts may come in lower than this curve.');
+  if (startPct < 5) notes.push('Very sparse start (under 5 %): many lines grow slower when sparse. Consider seeding later or in a smaller vessel.');
+  if (startPct > pctEnd) notes.push('You would need to seed more than the target, so the time is too short for any growth.');
+  $('g-note').textContent = notes.join(' ');
+  $('g-sum').innerHTML = 'N₀ = target ÷ 2<sup>(t − lag) ÷ Td</sup> = <b>' + F(target) + '</b> ÷ 2<sup>(' + F(hours) + ' − ' + F(lag) + ') ÷ ' + F(td) + '</sup> = <b>' + F(n0) + '</b>';
+  copyText.g = (line ? line.name + ': ' : '') + 'seed ' + F(n0) + ' cells per ' + unit + ' (' + F(n0 / v.area) + '/cm²) for ' + F(pctEnd, 3) + ' % on day ' + F(days) + ' (Td ' + td + ' h, lag ' + lag + ' h)';
+  gLast = { n0, td, lag, hours, full: v.area * cd, tFull };
+  drawGrowth();
+}
+function drawGrowth() {
+  const s = $('g-svg'), W = s.clientWidth, H = s.clientHeight;
+  if (!W || !gLast) return;
+  const { n0, td, lag, hours, full } = gLast;
+  const m = { l: 46, r: 12, t: 14, b: 30 }, w = W - m.l - m.r, h = H - m.t - m.b;
+  const tMax = Math.max(hours * 1.35, 48);
+  const yMax = full * 1.15;
+  const X = (t) => m.l + (t / tMax) * w, Y = (n) => m.t + h - Math.min(n, yMax) / yMax * h;
+  let d = '';
+  for (let i = 0; i <= 80; i++) { const t = tMax * i / 80; d += (i ? 'L' : 'M') + X(t).toFixed(1) + ' ' + Y(Math.min(full, L.cellsAt({ n0, hours: t, td, lag }))).toFixed(1); }
+  const nT = Math.min(full, L.cellsAt({ n0, hours, td, lag }));
+  const dayStep = tMax / 24 > 8 ? 2 : 1;
+  let ticks = '';
+  for (let dd = 0; dd * 24 <= tMax; dd += dayStep) ticks += '<line x1="' + X(dd * 24) + '" x2="' + X(dd * 24) + '" y1="' + (m.t + h) + '" y2="' + (m.t + h + 5) + '" stroke="var(--mut)"/><text x="' + X(dd * 24) + '" y="' + (H - 6) + '" text-anchor="middle">' + (dd === 0 ? 'seed' : 'd' + dd) + '</text>';
+  s.innerHTML = '<rect x="' + m.l + '" y="' + Y(full) + '" width="' + w + '" height="' + (Y(0) - Y(full)) * 0.2 + '" fill="var(--warnbg)"/>' +
+    '<line x1="' + m.l + '" x2="' + (m.l + w) + '" y1="' + Y(full) + '" y2="' + Y(full) + '" stroke="var(--ink)" stroke-dasharray="4 4"/>' +
+    '<text x="' + (m.l + 4) + '" y="' + (Y(full) - 6) + '">100 % confluent</text><text x="' + (m.l + 4) + '" y="' + (Y(full) + 16) + '">growth slows above 80 %</text>' +
+    '<line x1="' + m.l + '" x2="' + (m.l + w) + '" y1="' + (m.t + h) + '" y2="' + (m.t + h) + '" stroke="var(--ink)"/>' + ticks +
+    '<text x="' + (m.l - 6) + '" y="' + (Y(full) + 4) + '" text-anchor="end">' + esc(F(full, 2)) + '</text>' +
+    '<path d="' + d + '" fill="none" stroke="var(--acc)" stroke-width="3"/>' +
+    '<line x1="' + X(hours) + '" x2="' + X(hours) + '" y1="' + (m.t + h) + '" y2="' + Y(nT) + '" stroke="var(--acc)" stroke-dasharray="3 3"/>' +
+    '<circle cx="' + X(hours) + '" cy="' + Y(nT) + '" r="6" fill="var(--acc)" stroke="var(--panel)" stroke-width="2"/>' +
+    '<text x="' + (X(hours) - 10) + '" y="' + (Y(nT) - 12) + '" text-anchor="end" style="fill:var(--ink)">' + esc(F(nT)) + ' cells</text>';
+}
+$('g-line').addEventListener('change', () => {
+  const c = L.CELL_LINES.find((x) => x.id === val('g-line'));
+  if (c) { $('g-td').value = c.td; $('g-cd').value = F(c.confl, 2).replace(' × 10⁵', 'e5').replace(' × 10⁴', 'e4'); }
+});
+
+// ---------- 6. Buffer ----------
+let bLast = null;
+function buffer() {
+  const b = L.BUFFERS.find((x) => x.id === val('b-buf'));
+  const T = isFinite(num('b-t')) ? num('b-t') : 25;
+  const pH = num('b-ph'), c = num('b-c'), cu = val('b-cu'), vol = num('b-v'), vu = val('b-vu');
+  const r = L.bufferRecipe({ buffer: b, pH, conc: c, concUnit: cu, vol, volUnit: vu, tempC: T });
+  $('b-big').innerHTML = esc(F(r.ratio, 3)) + ' <small>: 1</small>';
+  const vt = F(vol) + ' ' + vu;
+  let html = '<p class="lab" style="margin-top:6px">Option A: mix both forms</p><ol class="steps">' + li([
+    '<b>' + FA(r.mix.acidG, 'mass', 4) + '</b> ' + esc(b.acid.name) + (r.mix.acidMl ? ' (' + FA(r.mix.acidMl / 1000, 'volume', 3) + ')' : '') + ' → ' + FA(r.acidM, 'molar') + ' acid form',
+    '<b>' + FA(r.mix.baseG, 'mass', 4) + '</b> ' + esc(b.base.name) + ' → ' + FA(r.baseM, 'molar') + ' base form',
+    'Dissolve in about 80 % of ' + vt + ', check pH, top up to ' + vt + '.']) + '</ol>';
+  copyText.b = F(c) + ' ' + cu + ' ' + b.name + ' pH ' + pH + ' (' + T + ' °C), ' + vt + ': ' + FA(r.mix.acidG, 'mass', 4) + ' ' + b.acid.name + ' + ' + FA(r.mix.baseG, 'mass', 4) + ' ' + b.base.name;
+  if (r.titrate) {
+    const strong = r.titrate.reagent === 'HCl' ? 12.1 : 10;
+    html += '<p class="lab" style="margin-top:10px">Option B: weigh one form, then titrate</p><ol class="steps">' + li([
+      '<b>' + FA(r.titrate.startG, 'mass', 4) + '</b> ' + esc(r.titrate.start.name) + ' in about 80 % of the volume.',
+      'Add ' + r.titrate.reagent + ' to pH ' + pH + ': expect about <b>' + FA(r.titrate.mol, 'volume') + '</b> of 1 M, or <b>' + FA(r.titrate.mol / strong, 'volume') + '</b> of ' + (r.titrate.reagent === 'HCl' ? 'concentrated (37 %, 12.1 M)' : '10 M') + ' ' + r.titrate.reagent + '.',
+      'Top up to ' + vt + '.']) + '</ol>';
+  }
+  $('b-recipes').innerHTML = html;
+  const notes = [];
+  if (r.outOfRange) notes.push('pH ' + pH + ' is more than 1 unit from the pKa (' + r.pKa.toFixed(2) + '): this buffer will hold its pH poorly. Pick a buffer with a pKa closer to your target.');
+  if (Math.abs(T - 25) >= 5 && Math.abs(b.dT) > 0.01) notes.push(b.name + ' pKa shifts with temperature: set the pH at ' + T + ' °C, or at 25 °C to the value that becomes ' + pH + ' when warmed or cooled.');
+  $('b-note').textContent = notes.join(' ');
+  $('b-sum').innerHTML = 'pKa at ' + F(T) + ' °C = ' + b.pKa.toFixed(2) + (b.dT ? ' ' + (b.dT < 0 ? '−' : '+') + ' ' + Math.abs(b.dT) + ' × (' + F(T) + ' − 25)' : '') + ' = <b>' + r.pKa.toFixed(2) + '</b>. [base] ÷ [acid] = 10<sup>(' + pH + ' − ' + r.pKa.toFixed(2) + ')</sup> = <b>' + F(r.ratio, 3) + '</b>, so ' + F(100 * r.fBase, 3) + ' % base, ' + F(100 * r.fAcid, 3) + ' % acid. The meter, not the formula, has the last word: ionic strength shifts the real pH a little.';
+  bLast = { pKa: r.pKa, pH };
+  drawBuffer();
+}
+function drawBuffer() {
+  const s = $('b-svg'), W = s.clientWidth, H = s.clientHeight;
+  if (!W || !bLast) return;
+  const { pKa, pH } = bLast;
+  const m = { l: 40, r: 14, t: 16, b: 30 }, w = W - m.l - m.r, h = H - m.t - m.b;
+  const lo = Math.floor(pKa - 3), hi = Math.ceil(pKa + 3);
+  const X = (p) => m.l + (p - lo) / (hi - lo) * w, Y = (f) => m.t + h - f * h;
+  let d = '';
+  for (let i = 0; i <= 80; i++) { const p = lo + (hi - lo) * i / 80; const f = 1 / (1 + 10 ** (pKa - p)); d += (i ? 'L' : 'M') + X(p).toFixed(1) + ' ' + Y(f).toFixed(1); }
+  const fp = 1 / (1 + 10 ** (pKa - pH));
+  let ticks = '';
+  for (let p = lo; p <= hi; p++) ticks += '<text x="' + X(p) + '" y="' + (H - 8) + '" text-anchor="middle">' + p + '</text>';
+  const px = Math.max(m.l, Math.min(m.l + w, X(pH)));
+  s.innerHTML = '<rect x="' + X(pKa - 1) + '" y="' + m.t + '" width="' + (X(pKa + 1) - X(pKa - 1)) + '" height="' + h + '" fill="var(--bg)"/>' +
+    '<text x="' + X(pKa) + '" y="' + (m.t + 14) + '" text-anchor="middle">buffers well</text>' +
+    '<line x1="' + m.l + '" x2="' + (m.l + w) + '" y1="' + (m.t + h) + '" y2="' + (m.t + h) + '" stroke="var(--ink)"/>' + ticks +
+    '<text x="' + (m.l - 6) + '" y="' + (Y(1) + 4) + '" text-anchor="end">100%</text><text x="' + (m.l - 6) + '" y="' + (Y(0) + 4) + '" text-anchor="end">0</text>' +
+    '<path d="' + d + '" fill="none" stroke="var(--ink)" stroke-width="2.5"/>' +
+    '<line x1="' + px + '" x2="' + px + '" y1="' + (m.t + h) + '" y2="' + Y(fp) + '" stroke="var(--acc)" stroke-width="2"/>' +
+    '<circle cx="' + px + '" cy="' + Y(fp) + '" r="6" fill="var(--acc)" stroke="var(--panel)" stroke-width="2"/>' +
+    '<text x="' + (px + (px > m.l + w * 0.6 ? -10 : 10)) + '" y="' + (Y(fp) + (fp > 0.5 ? 20 : -10)) + '" text-anchor="' + (px > m.l + w * 0.6 ? 'end' : 'start') + '" style="fill:var(--ink)">pH ' + esc(pH) + ': ' + Math.round(fp * 100) + ' % base form</text>';
+}
+
+// ---------- 7. Absorbance ----------
+function meter(label, value, okLo, okHi, min, max, hint) {
+  const P = (x) => Math.max(0, Math.min(100, (x - min) / (max - min) * 100));
+  return '<div class="meter"><div class="t"><span>' + label + ' <b>' + F(value, 3) + '</b></span><span class="hint" style="margin:0">' + hint + '</span></div><div class="bar"><div class="ok" style="left:' + P(okLo) + '%;width:' + (P(okHi) - P(okLo)) + '%"></div><div class="p" style="left:' + P(value) + '%"></div></div></div>';
+}
+function absorb() {
+  const mode = radio('a-mode');
+  show('a-na', mode === 'na'); show('a-pr', mode === 'prot');
+  const dil = num('a-dil') || 1, path = num('a-l') || 1;
+  if (mode === 'na') {
+    const type = val('a-type');
+    show('a-fbox', type === 'oligo');
+    const r = L.nucleicAcid({ a260: num('a-260'), a280: num('a-280'), a230: num('a-230'), a320: num('a-320') || 0, type, factor: type === 'oligo' ? num('a-f') : undefined, dilution: dil, path, length: num('a-len') });
+    $('a-lab').textContent = type === 'RNA' ? 'RNA concentration' : 'DNA concentration';
+    $('a-big').innerHTML = esc(F(r.ugPerMl)) + ' <small>ng/µL</small>';
+    $('a-sub').innerHTML = r.molar ? '<p>= ' + esc(FA(r.molar, 'molar')) + ' for ' + F(num('a-len')) + (type === 'dsDNA' ? ' bp' : ' nt') + ' (MW ' + F(r.mw / 1000, 4) + ' kDa)</p>' : '';
+    const good = type === 'RNA' ? [1.9, 2.1, '≈ 2.0 is pure RNA'] : [1.75, 1.9, '≈ 1.8 is pure DNA'];
+    $('a-meters').innerHTML = (r.r260_280 ? meter('A260/A280', r.r260_280, good[0], good[1], 1.2, 2.4, good[2] + '; low means protein') : '') +
+      (r.r260_230 ? meter('A260/A230', r.r260_230, 2.0, 2.2, 0.5, 2.8, '2.0–2.2 is clean; low means salt, phenol or guanidine') : '');
+    $('a-sum').innerHTML = 'c = (A260' + (num('a-320') ? ' − A320' : '') + ') × ' + r.factor + ' µg/mL × dilution ÷ path = ' + F(num('a-260') - (num('a-320') || 0)) + ' × ' + r.factor + ' × ' + F(dil) + ' ÷ ' + F(path) + ' = <b>' + F(r.ugPerMl) + ' µg/mL</b> (same as ng/µL)';
+    copyText.a = type + ': ' + F(r.ugPerMl) + ' ng/µL' + (r.r260_280 ? ', 260/280 ' + F(r.r260_280, 3) : '') + (r.r260_230 ? ', 260/230 ' + F(r.r260_230, 3) : '');
+  } else {
+    const pm = val('a-pm'), a280 = num('a-p280');
+    show('a-epsbox', pm === 'eps'); show('a-e1box', pm === 'e1'); show('a-p260box', pm === 'wc');
+    $('a-pace').textContent = 'ε = 5500·W + 1490·Y + 125·S–S = ' + F(L.epsFromSequence({ W: num('a-W') || 0, Y: num('a-Y') || 0, C: num('a-C') || 0 }), 6) + ' M⁻¹ cm⁻¹ (Pace et al., 1995)';
+    let mg, sum, sub = '';
+    if (!(a280 > 0)) throw new Error('Enter the A280 reading.');
+    if (pm === 'eps') {
+      const r = L.proteinBeer({ a280, eps: num('a-eps'), mw: num('a-mw'), path, dilution: dil });
+      mg = r.mgPerMl;
+      sub = '<p>= ' + esc(FA(r.molar, 'molar')) + (r.abs01 ? '. Abs 0.1 % (1 mg/mL) = ' + F(r.abs01, 3) : '') + '</p>';
+      sum = 'c = A280 × dilution ÷ (ε × path) = ' + F(a280) + ' × ' + F(dil) + ' ÷ (' + F(num('a-eps'), 6) + ' × ' + F(path) + ') = <b>' + FA(r.molar, 'molar') + '</b>; × ' + F(num('a-mw'), 6) + ' g/mol = <b>' + F(mg) + ' mg/mL</b>';
+      if (mg === null) throw new Error('Enter the molecular weight to get mg/mL.');
+    } else if (pm === 'e1') {
+      mg = L.proteinE1pct({ a280, e1pct: num('a-e1'), path, dilution: dil }).mgPerMl;
+      sum = 'c = A280 × 10 × dilution ÷ (E1% × path) = ' + F(a280) + ' × 10 × ' + F(dil) + ' ÷ (' + F(num('a-e1')) + ' × ' + F(path) + ') = <b>' + F(mg) + ' mg/mL</b>';
+    } else if (pm === 'wc') {
+      const a260 = num('a-p260');
+      mg = L.warburg({ a280, a260 }) * dil / path;
+      sub = '<p>A280/A260 = ' + F(a280 / a260, 3) + (a280 / a260 < 1 ? ': a lot of nucleic acid, so this estimate is rough.' : '') + '</p>';
+      sum = 'c ≈ (1.55 × A280 − 0.76 × A260) × dilution = (1.55 × ' + F(a280) + ' − 0.76 × ' + F(a260) + ') × ' + F(dil) + ' = <b>' + F(mg) + ' mg/mL</b>';
+    } else {
+      mg = a280 * dil / path;
+      sum = 'Assumes ε at 0.1 % = 1, which is only right ± 50 % for most proteins. Use ε when you know the protein.';
+    }
+    $('a-lab').textContent = 'Protein concentration';
+    $('a-big').innerHTML = esc(F(mg)) + ' <small>mg/mL</small>';
+    $('a-sub').innerHTML = sub; $('a-meters').innerHTML = '';
+    $('a-sum').innerHTML = sum;
+    copyText.a = 'Protein: ' + F(mg) + ' mg/mL (A280 ' + a280 + ', ' + pm + ')';
+  }
+}
+$('a-prot').addEventListener('change', () => {
+  const p = L.PROTEINS.find((x) => x.id === val('a-prot'));
+  if (p) { $('a-eps').value = p.eps; $('a-mw').value = p.mw; }
+});
+$('a-use').addEventListener('click', () => {
+  $('a-eps').value = L.epsFromSequence({ W: num('a-W') || 0, Y: num('a-Y') || 0, C: num('a-C') || 0 });
+  $('a-prot').value = ''; run('absorb'); save();
+});
+
+// ---------- Wiring ----------
+const CALCS = { weigh, dilute, serial, seed, growth, buffer, absorb };
+const run = (k) => guard(k, CALCS[k]);
+for (const k in CALCS) {
+  const sec = $('p-' + k);
+  sec.addEventListener('input', () => { run(k); save(); });
+  sec.addEventListener('change', () => { run(k); save(); });
+  run(k);
+}
+for (const b of document.querySelectorAll('.copy[data-src]')) {
+  b.addEventListener('click', () => {
+    const t = copyText[b.dataset.src];
+    if (!t || !navigator.clipboard) return;
+    navigator.clipboard.writeText(t).then(() => { const o = b.textContent; b.textContent = 'Copied'; setTimeout(() => { b.textContent = o; }, 1400); }).catch(() => {});
+  });
+}
+const tabs = [...document.querySelectorAll('nav button')];
+function showTab(t) {
+  if (!CALCS[t]) t = 'weigh';
+  for (const b of tabs) b.setAttribute('aria-selected', b.dataset.t === t);
+  for (const k in CALCS) $('p-' + k).classList.toggle('on', k === t);
+  run(t);
+}
+for (const b of tabs) b.addEventListener('click', () => { location.hash = b.dataset.t; showTab(b.dataset.t); });
+window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+showTab(location.hash.slice(1));
+const roS = new ResizeObserver(() => { try { drawTubes && run('serial'); } catch (e) {} });
+roS.observe($('s-svg'));
+const roG = new ResizeObserver(() => drawGrowth());
+roG.observe($('g-svg'));
+const roB = new ResizeObserver(() => drawBuffer());
+roB.observe($('b-svg'));
+}
+</script>
+</body>
+</html>
