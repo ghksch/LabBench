@@ -1806,7 +1806,7 @@ function route() {
   drawFn = null; roFig.disconnect();
   if (tool) { renderTool(tool); document.title = tool.title + ' · Lab bench'; }
   else if (h === 'simulator') {
-    view.innerHTML = '<div class="tbdpage"><span class="pill">In preparation</span><h1>Experiment simulator</h1><p>In preparation. The idea: try out an experiment on screen, such as cell growth under different seeding densities or a buffer’s pH drift with temperature, before using real cells and reagents. It will reuse the same maths as the calculators.</p><p><a href="#home">Back to all tools</a></p></div>';
+    view.innerHTML = '<div class="tbdpage"><span class="pill">In preparation</span><h1>Experiment simulator</h1><p>In preparation. The concept behind Lab Simulator is to try out an experiment on screen, before using real cells and reagents. This might help ypou save time and other resources.</p><p><a href="#home">Back to all tools</a></p></div>';
     document.title = 'Simulator · Lab bench';
   } else {
     view.innerHTML = homeHTML(); document.title = 'Lab bench';
