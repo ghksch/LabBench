@@ -186,6 +186,9 @@ details.how div{padding:0 0 12px;font-size:14.5px;overflow-wrap:anywhere}
 .photon{animation:flow 1.1s linear infinite}
 .plate i.on{animation:pop .35s ease-out backwards}
 @media(prefers-reduced-motion:reduce){.rise,.pile,.cell,.photon,.plate i.on{animation:none!important}.grain{display:none}}
+input[type=datetime-local]{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;min-height:46px;padding:9px 12px;width:100%}
+input[type=range]{width:100%;accent-color:var(--green);height:32px}
+.rv{color:var(--green)}
 
 </style>
 </head>
@@ -959,20 +962,21 @@ function tubesSVG(c0, tubes, unit) {
     }).join('');
   } };
 }
-function curveSVG({ h = 230, xs, ys, xLabel, yMax, yLabelTop, mark, hline, band, xTicks, logX }) {
+function curveSVG({ h = 230, xs, ys, xLabel, yMax, yLabelTop, mark, hline, band, xTicks, logX, vline }) {
   return { h, draw(W, H) {
     const m = { l: 52, r: 16, t: 18, b: 34 }, w = W - m.l - m.r, hh = H - m.t - m.b;
     const tx = (x) => logX ? Math.log10(x) : x;
     const x0 = tx(xs[0]), x1 = tx(xs[xs.length - 1]);
     const X = (x) => m.l + (tx(x) - x0) / ((x1 - x0) || 1) * w, Y = (y) => m.t + hh - Math.min(y, yMax) / yMax * hh;
     let out = '';
-    if (band) out += '<rect x="' + X(band[0]) + '" y="' + m.t + '" width="' + Math.max(0, X(band[1]) - X(band[0])) + '" height="' + hh + '" fill="#eef8f4"/>' + (band[2] ? '<text x="' + (X(band[0]) + X(band[1])) / 2 + '" y="' + (m.t + 14) + '" text-anchor="middle">' + band[2] + '</text>' : '');
+    if (band) out += '<rect x="' + X(band[0]) + '" y="' + m.t + '" width="' + Math.max(0, X(band[1]) - X(band[0])) + '" height="' + hh + '" fill="#eef8f4"/>' + (band[2] ? '<text x="' + (X(band[0]) + X(band[1])) / 2 + '" y="' + (band[3] === 'bottom' ? m.t + hh - 8 : m.t + 14) + '" text-anchor="middle">' + band[2] + '</text>' : '');
     if (hline) out += '<line x1="' + m.l + '" x2="' + (m.l + w) + '" y1="' + Y(hline[0]) + '" y2="' + Y(hline[0]) + '" stroke="#10282f" stroke-dasharray="4 4"/><text x="' + (m.l + 6) + '" y="' + (Y(hline[0]) - 7) + '">' + hline[1] + '</text>';
     out += '<line x1="' + m.l + '" x2="' + (m.l + w) + '" y1="' + (m.t + hh) + '" y2="' + (m.t + hh) + '" stroke="#10282f"/>';
     const ticks = xTicks(W);
     out += ticks.map(([x, t]) => '<line x1="' + X(x) + '" x2="' + X(x) + '" y1="' + (m.t + hh) + '" y2="' + (m.t + hh + 5) + '" stroke="#56707a"/><text x="' + X(x) + '" y="' + (H - 10) + '" text-anchor="middle">' + t + '</text>').join('');
     out += '<text x="' + (m.l - 8) + '" y="' + (Y(yMax) + 4) + '" text-anchor="end">' + yLabelTop + '</text><text x="' + (m.l - 8) + '" y="' + (Y(0) + 4) + '" text-anchor="end">0</text>';
     out += '<path d="' + xs.map((x, i) => (i ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(ys[i]).toFixed(1)).join('') + '" fill="none" stroke="#00875a" stroke-width="3" stroke-linejoin="round"/>';
+    if (vline) out += '<line x1="' + X(vline[0]) + '" x2="' + X(vline[0]) + '" y1="' + m.t + '" y2="' + (m.t + hh) + '" stroke="#e07b00" stroke-width="2"/><text x="' + (X(vline[0]) + (X(vline[0]) > m.l + w * 0.8 ? -6 : 6)) + '" y="' + (m.t + 30) + '" text-anchor="' + (X(vline[0]) > m.l + w * 0.8 ? 'end' : 'start') + '" style="fill:#e07b00;font-weight:600">' + vline[1] + '</text>';
     if (mark) {
       const mx = X(mark[0]), my = Y(mark[1]), right = mx > m.l + w * 0.6;
       out += '<line x1="' + mx + '" x2="' + mx + '" y1="' + (m.t + hh) + '" y2="' + my + '" stroke="#1f63d6" stroke-dasharray="3 3"/><circle cx="' + mx + '" cy="' + my + '" r="6.5" fill="#1f63d6" stroke="#fff" stroke-width="2"/>' +
@@ -1101,6 +1105,39 @@ function spectrumSVG(pts) {
     for (let nm = 220; nm <= 320; nm += W < 460 ? 40 : 20) s += '<text x="' + X(nm) + '" y="' + (H - 10) + '" text-anchor="middle">' + nm + ' nm</text>';
     for (const [n, a] of pts) s += '<line x1="' + X(n) + '" x2="' + X(n) + '" y1="' + Y(0) + '" y2="' + Y(a) + '" stroke="#10282f" stroke-dasharray="2 3"/><circle cx="' + X(n) + '" cy="' + Y(a) + '" r="5" fill="#fff" stroke="#10282f" stroke-width="2"/><text x="' + X(n) + '" y="' + (Y(a) - 10) + '" text-anchor="middle" style="fill:#10282f;font-weight:600">' + F(a, 2) + '</text>';
     return s + '<text x="' + (m.l + w) + '" y="' + (m.t + 4) + '" text-anchor="end">your readings, joined smoothly</text>';
+  } };
+}
+
+// The culture seen from above at a given confluence: cells spread out from
+// small colonies until they cover the well, dish or flask.
+const CONF_CACHE = {};
+function confluenceSVG(x, pctNow, caption) {
+  return { h: 230, draw(W, H) {
+    const flask = x.id.startsWith('t');
+    const shape = flask ? (() => { const bw = Math.min(W - 80, 330), bh = Math.min(H - 50, bw * 0.55), x0 = (W - bw - 56) / 2, y0 = (H - bh) / 2 + 8; return { flask: true, x0, y0, bw, bh }; })()
+      : { r: Math.min(H / 2 - 22, W / 2 - 20), cx: W / 2, cy: H / 2 + 8 };
+    const key = x.id + '|' + W + '|' + H;
+    let pts = CONF_CACHE[key];
+    if (!pts) {
+      const rnd = D.rng(11), s = 9, list = [];
+      const inside = (px, py) => shape.flask ? px > shape.x0 + 8 && px < shape.x0 + shape.bw - 14 && py > shape.y0 + 8 && py < shape.y0 + shape.bh - 8 : Math.hypot(px - shape.cx, py - shape.cy) < shape.r - 5;
+      for (let yy = 0, row = 0; yy < H; yy += s * 0.87, row++) for (let xx = (row % 2) * s / 2; xx < W; xx += s) if (inside(xx, yy)) list.push([xx + (rnd() - 0.5) * 3, yy + (rnd() - 0.5) * 3, rnd() * 180]);
+      const seeds = list.length ? Array.from({ length: 14 }, () => list[Math.floor(rnd() * list.length)]) : [];
+      for (const p of list) p.push(Math.min(...seeds.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1]))) + rnd() * 26);
+      list.sort((a, b) => a[3] - b[3]);
+      pts = CONF_CACHE[key] = list;
+    }
+    const k = Math.round(pts.length * Math.max(0, Math.min(100, pctNow)) / 100);
+    let s = '';
+    if (shape.flask) {
+      const { x0, y0, bw, bh } = shape, nx = x0 + bw, neck = bh * 0.32, ny = y0 + bh / 2 - neck / 2;
+      s += '<path d="M' + x0 + ' ' + (y0 + 12) + 'q0-12 12-12H' + (nx - 10) + 'l26 ' + (ny - y0) + 'h18v' + neck + 'h-18L' + (nx - 10) + ' ' + (y0 + bh) + 'H' + (x0 + 12) + 'q-12 0-12-12z" fill="#fff" stroke="#10282f" stroke-width="2"/>' +
+        '<rect x="' + (x0 + 5) + '" y="' + (y0 + 5) + '" width="' + (bw - 14) + '" height="' + (bh - 10) + '" rx="8" fill="#fbe9ef"/><rect x="' + (nx + 34) + '" y="' + (ny - 5) + '" width="16" height="' + (neck + 10) + '" rx="4" fill="#00875a"/>';
+    } else s += '<circle cx="' + shape.cx + '" cy="' + shape.cy + '" r="' + (shape.r + 6) + '" fill="#fff" stroke="#10282f" stroke-width="2"/><circle cx="' + shape.cx + '" cy="' + shape.cy + '" r="' + shape.r + '" fill="#fbe9ef"/>';
+    const over = pctNow >= 100;
+    for (let i = 0; i < k; i++) { const [px, py, rot] = pts[i]; s += '<ellipse cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" rx="6.2" ry="3.6" transform="rotate(' + rot.toFixed(0) + ' ' + px.toFixed(1) + ' ' + py.toFixed(1) + ')" fill="' + (over ? '#e07b00' : '#00875a') + '" fill-opacity=".62"/>'; }
+    s += '<text x="10" y="18" style="fill:#10282f;font-weight:700">' + F(pctNow, 2) + ' % confluent</text><text x="' + (W - 10) + '" y="18" text-anchor="end">' + esc(caption) + '</text>';
+    return s;
   } };
 }
 
@@ -1255,41 +1292,66 @@ const TOOLS = [
       copy: strip(say) + ' (' + F(v.cpw) + ' cells per well)' };
   } },
 // 6. Growth
-{ id: 'growth', sec: S_CALC, grp: 'Cells', icon: 'growth', title: 'Plan by growth', short: 'How many to seed so cells are ready on the day.',
-  intro: 'Uses the cell line’s doubling time to work out how many cells to seed today.',
+{ id: 'growth', sec: S_CALC, grp: 'Cells', icon: 'growth', title: 'Plan by growth', short: 'How many to seed, and when cells will be overgrown.',
+  intro: 'Uses the cell line’s doubling time to plan seeding and to predict when a culture fills up.',
   fields: [
     { id: 'line', t: 'sel', label: 'Cell line', def: 'hela', opts: L.CELL_LINES.map((c) => [c.id, c.name + ' · doubles in about ' + c.td + ' h']).concat([['', 'Other (type your own)']]),
       set: (v, s) => { const c = L.CELL_LINES.find((x) => x.id === v.line); if (c) { s('td', String(c.td)); s('cd', c.confl.toExponential(1).replace('e+', 'e')); } } },
     { id: 'td', t: 'num', label: 'Doubling time', fix: 'h', def: '24', half: true },
     { id: 'lag', t: 'num', label: 'Lag after seeding', fix: 'h', def: '12', half: true, hint: 'Time to attach and restart, often 12–24 h' },
     { id: 'cd', t: 'num', label: 'Cells per cm² when confluent', def: '1.2e5', hint: 'A rough typical value. Best: count a confluent well of your own cells once.' },
-    { id: 'gm', t: 'seg', label: 'I want to reach', def: 'conf', opts: [['conf', 'A confluence'], ['count', 'A cell number']] },
     { id: 'gv', t: 'sel', label: 'Plate or flask', def: '6', opts: vesselOpts },
+    { id: 'gm', t: 'seg', label: 'I want to know', def: 'seeded', opts: [['seeded', 'When my cells get overgrown'], ['conf', 'How many to seed for a confluence'], ['count', 'How many to seed for a cell number']] },
+    { id: 'n0', t: 'num', label: 'Cells seeded per well or vessel', def: '3e5', show: (v) => v.gm === 'seeded' },
     { id: 'pct', t: 'num', label: 'Confluence wanted', fix: '%', def: '80', half: true, show: (v) => v.gm === 'conf' },
     { id: 'tn', t: 'num', label: 'Cells wanted per well', def: '5e5', half: true, show: (v) => v.gm === 'count' },
-    { id: 'days', t: 'num', label: 'Days until you use them', fix: 'days', def: '3', half: true },
+    { id: 'days', t: 'num', label: 'Days until you use them', fix: 'days', def: '3', half: true, show: (v) => v.gm !== 'seeded' },
+    { id: 'when', t: 'dt', label: 'Seeded at (or seeding at)', def: '', hint: 'Leave empty to count from now.' },
+    { id: 'look', t: 'range', label: 'Look at the culture on day', def: '2', min: 0, max: 10, step: 0.25, unit: 'days' },
   ],
   compute(v) {
-    const x = ves(v.gv), hours = v.days * 24, lag = v.lag || 0, full = x.area * v.cd;
-    let n0, target, pEnd;
-    if (v.gm === 'conf') { const r = L.seedForConfluence({ area: x.area, confluentPerCm2: v.cd, pct: v.pct, hours, td: v.td, lag }); n0 = r.n0; target = r.target; pEnd = v.pct; }
-    else { target = v.tn; n0 = L.seedForTarget({ target, hours, td: v.td, lag }); pEnd = 100 * target / full; }
-    const p0 = 100 * n0 / full, tFull = L.hoursToConfluence({ n0, area: x.area, confluentPerCm2: v.cd, td: v.td, lag });
+    const x = ves(v.gv), lag = v.lag || 0, full = x.area * v.cd, td = v.td;
+    if (!(td > 0) || !(v.cd > 0)) throw new Error('Enter a doubling time and a confluent density above zero.');
+    let n0, target = null, pEnd = null, hours = null;
+    if (v.gm === 'seeded') { n0 = v.n0; if (!(n0 > 0)) throw new Error('Enter how many cells you seeded.'); }
+    else {
+      hours = v.days * 24;
+      if (v.gm === 'conf') { const r = L.seedForConfluence({ area: x.area, confluentPerCm2: v.cd, pct: v.pct, hours, td, lag }); n0 = r.n0; target = r.target; pEnd = v.pct; }
+      else { target = v.tn; n0 = L.seedForTarget({ target, hours, td, lag }); pEnd = 100 * target / full; }
+    }
+    const start = v.when ? new Date(v.when) : new Date();
+    if (isNaN(start)) throw new Error('The seeding time is not a valid date.');
+    const at = (h) => new Date(start.getTime() + h * 3600e3);
+    const fmtT = (d) => d.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const hTo = (p) => L.hoursToConfluence({ n0, area: x.area, confluentPerCm2: v.cd, pct: p, td, lag });
+    const confAt = (h) => Math.min(100, 100 * L.cellsAt({ n0, hours: h, td, lag }) / full);
+    const p0 = 100 * n0 / full, t80 = hTo(80), t100 = hTo(100);
     const per = x.wells > 1 ? 'well' : x.name;
+    const dur = (h) => h <= 0 ? 'already' : h < 48 ? F(h, 2) + ' h' : F(h / 24, 2) + ' days';
+    const miles = [[50, '50 % · half covered'], [80, '80 % · time to split'], [90, '90 % · nearly full'], [100, '100 % · full, overgrows after']].map(([p, lab]) => { const h = hTo(p); return [lab, h <= 0 ? 'already' : 'after ' + dur(h), h <= 0 ? '–' : fmtT(at(h))]; });
     const notes = [];
-    if (pEnd > 80) notes.push(['warn', 'Growth slows above about 80 % confluence, so real numbers may come in lower than this curve.']);
-    if (p0 < 5) notes.push(['warn', 'A very sparse start (under 5 %) often grows more slowly. Consider seeding later or in a smaller well.']);
-    if (p0 > pEnd) notes.push(['warn', 'There is no time for growth: you would seed more than your target.']);
-    const tMax = Math.max(hours * 1.35, 48), xs = [], ys = [];
-    for (let i = 0; i <= 90; i++) { const t = tMax * i / 90; xs.push(t); ys.push(Math.min(full, L.cellsAt({ n0, hours: t, td: v.td, lag }))); }
-    const nT = Math.min(full, L.cellsAt({ n0, hours, td: v.td, lag }));
-    const say = 'Seed <b>' + F(n0) + ' cells per ' + esc(per) + '</b> today to have about ' + F(target) + ' cells (' + pct(pEnd) + ' confluent) in ' + F(v.days) + ' days.';
-    return { label: 'Seed per ' + per, big: F(n0) + ' <small>cells</small>', say, notes,
-      svg: curveSVG({ xs, ys, yMax: full * 1.12, yLabelTop: '', hline: [full, '100 % confluent'], mark: [hours, nT, F(nT) + ' cells'],
-        xTicks: (W) => { const st = tMax / 24 > (W < 480 ? 5 : 9) ? 2 : 1, a = []; for (let d = 0; d * 24 <= tMax; d += st) a.push([d * 24, d ? 'day ' + d : 'seed']); return a; } }),
-      steps: ['That is ' + F(n0 / x.area) + ' cells/cm², about ' + pct(p0, 2) + ' confluent at the start.', 'Fully confluent after about <b>' + F(tFull / 24, 2) + ' days</b>.'],
-      how: 'Cells grow as N = N₀ × 2<sup>(t − lag) ÷ doubling time</sup>, so N₀ = ' + F(target) + ' ÷ 2<sup>(' + F(hours) + ' − ' + F(lag) + ') ÷ ' + F(v.td) + '</sup> = <b>' + F(n0) + '</b>',
-      copy: strip(say) + ' Doubling ' + v.td + ' h, lag ' + lag + ' h.' };
+    if (p0 >= 100) notes.push(['warn', 'This many cells already covers the whole ' + esc(per) + ': seed fewer or use a bigger vessel.']);
+    else if (p0 < 5) notes.push(['warn', 'A very sparse start (under 5 %) often grows more slowly than the doubling time suggests.']);
+    if (pEnd !== null && pEnd > 80) notes.push(['warn', 'Growth slows above about 80 % confluence, so real numbers may come in lower than this curve.']);
+    if (pEnd !== null && p0 > pEnd) notes.push(['warn', 'There is no time for growth: you would seed more than your target.']);
+    notes.push(['info', 'After 100 % the cells stop dividing and start to suffer (detaching, differentiating, acidic medium). Split or use them before then.']);
+    const look = Math.max(0, v.look || 0) * 24, cLook = confAt(look);
+    const tMax = Math.min(24 * 14, Math.max(48, (hours || 0) * 1.3, t100 * 1.2, look * 1.05)), xs = [], ys = [];
+    for (let i = 0; i <= 90; i++) { const t = tMax * i / 90; xs.push(t); ys.push(Math.min(full, L.cellsAt({ n0, hours: t, td, lag }))); }
+    const svgCurve = curveSVG({ xs, ys, yMax: full * 1.12, yLabelTop: '', hline: [full, '100 % confluent'], band: [t80, Math.max(t80, Math.min(t100, tMax)), 'split', 'bottom'],
+      vline: [look, 'day ' + F(look / 24, 3)], mark: hours !== null ? [hours, Math.min(full, L.cellsAt({ n0, hours, td, lag })), 'your day'] : [Math.min(t100, tMax), full, 'confluent'],
+      xTicks: (W) => { const st = tMax / 24 > (W < 480 ? 5 : 9) ? 2 : 1, a = []; for (let d = 0; d * 24 <= tMax; d += st) a.push([d * 24, d ? 'day ' + d : 'seed']); return a; } });
+    const look2 = confluenceSVG(x, cLook, 'Day ' + F(look / 24, 3) + ' · ' + fmtT(at(look)));
+    const table = { head: ['Stage', 'When', 'Date and time'], rows: miles };
+    const how = 'Cells grow as N = N₀ × 2<sup>(t − lag) ÷ doubling time</sup>. Time to a confluence = lag + doubling time × log₂(target cells ÷ N₀). 100 % here = ' + F(full) + ' cells (' + F(v.cd) + ' cells/cm² × ' + x.area + ' cm²).';
+    if (v.gm === 'seeded') {
+      const say = F(n0) + ' cells start at ' + pct(p0, 2) + ' confluence. Split them by <b>' + (t80 <= 0 ? 'now' : fmtT(at(t80))) + '</b>; they are full on <b>' + (t100 <= 0 ? 'now' : fmtT(at(t100))) + '</b>.';
+      return { label: 'Overgrown (100 %) in', big: (t100 <= 0 ? 'now' : esc(dur(t100))), bar: 'Full in ' + dur(t100), say, notes, svgs: [svgCurve, look2], table, how, copy: strip(say) + ' (' + (L.CELL_LINES.find((c) => c.id === v.line)?.name || 'own values') + ', doubling ' + td + ' h, lag ' + lag + ' h)' };
+    }
+    const say = 'Seed <b>' + F(n0) + ' cells per ' + esc(per) + '</b> to have about ' + F(target) + ' cells (' + pct(pEnd) + ' confluent) on ' + fmtT(at(hours)) + '.';
+    return { label: 'Seed per ' + per, big: F(n0) + ' <small>cells</small>', say, notes, svgs: [svgCurve, look2], table,
+      how: how + '<br>N₀ = ' + F(target) + ' ÷ 2<sup>(' + F(hours) + ' − ' + F(lag) + ') ÷ ' + F(td) + '</sup> = <b>' + F(n0) + '</b>',
+      copy: strip(say) + ' Doubling ' + td + ' h, lag ' + lag + ' h. Full on ' + fmtT(at(t100)) + '.' };
   } },
 // 7. Absorbance
 { id: 'absorb', sec: S_CALC, grp: 'Measure', icon: 'absorb', title: 'Absorbance', short: 'DNA, RNA and protein concentration and purity.',
@@ -1613,6 +1675,8 @@ function fieldHTML(f, raw, v) {
       return wrap('<div class="in"><input type="text" id="' + id + '"' + (f.t === 'num' ? ' inputmode="decimal"' : '') + ' data-k="' + f.id + '" value="' + esc(raw[f.id]) + '">' + (f.fix ? '<span class="fix">' + esc(f.fix) + '</span>' : '') + '</div>');
     case 'unit':
       return wrap('<div class="in"><input type="text" id="' + id + '" inputmode="decimal" data-k="' + f.id + '" value="' + esc(raw[f.id]) + '"><select data-k="' + f.id + '_u" aria-label="Unit">' + optionsHTML(US[f.us], raw[f.id + '_u']) + '</select></div>');
+    case 'dt': return wrap('<input type="datetime-local" id="' + id + '" data-k="' + f.id + '" value="' + esc(raw[f.id]) + '">');
+    case 'range': return '<div class="fld" data-f="' + f.id + '"><label for="' + id + '">' + esc(f.label) + ' <b class="rv">' + esc(raw[f.id]) + '</b> ' + esc(f.unit || '') + '</label><input type="range" id="' + id + '" data-k="' + f.id + '" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" value="' + esc(raw[f.id]) + '"></div>';
     case 'sel': return wrap('<select id="' + id + '" data-k="' + f.id + '">' + optionsHTML(optsOf(f, v), raw[f.id]) + '</select>');
     case 'seg': return '<div class="fld" data-f="' + f.id + '"><span class="lbl">' + esc(f.label) + '</span><div class="seg" role="group" aria-label="' + esc(f.label) + '">' + f.opts.map(([val, lab]) => '<button type="button" data-seg="' + f.id + '" data-v="' + val + '" aria-pressed="' + (raw[f.id] === val) + '">' + esc(lab) + '</button>').join('') + '</div></div>';
     case 'chk': return '<div class="fld" data-f="' + f.id + '"><label class="chk"><input type="checkbox" id="' + id + '" data-k="' + f.id + '"' + (raw[f.id] ? ' checked' : '') + '><span>' + esc(f.label) + '</span></label>' + (f.hint ? '<span class="hint" style="margin-left:32px">' + esc(f.hint) + '</span>' : '') + '</div>';
@@ -1660,6 +1724,7 @@ function onEdit(tool, raw, el, changed) {
   if (el.dataset.r) { raw[el.dataset.r][Number(el.dataset.i)][el.dataset.c] = el.value; }
   else if (el.dataset.k) {
     raw[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value;
+    if (el.type === 'range') { const b = el.parentNode.querySelector('.rv'); if (b) b.textContent = el.value; }
     const f = tool.fields.find((x) => x.id === el.dataset.k);
     if (f && f.set && changed) f.set(raw, api(tool, raw).set);
   } else return;
