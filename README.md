@@ -36,7 +36,7 @@ Double-click **`lab-bench.html`**. It is one file with everything inside, so it 
 - Full factorial designs with replicates and randomised run order
 - Sample size and power for two-group comparisons
 
-**Simulator**: to be decided.
+**Simulator**: in preparation.
 
 ## Sources for reference values
 
