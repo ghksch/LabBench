@@ -6,23 +6,35 @@ Lab calculators for biochemistry and cell biology. Private for now.
 
 | File | What it is |
 |---|---|
-| `calc.js` | All the maths, as plain functions with no page code. Reusable in any future app. |
-| `index.html` | The calculator page. Open it in a browser; it loads `calc.js` next to it. |
-| `test/calc.test.js` | 43 checks against textbook answers. Run `npm test` (needs Node.js). |
+| `calc.js` | Calculator maths as plain functions (no page code). |
+| `design.js` | Experiment-design maths: plate maps, dose series, factorial designs, sample size. |
+| `app.js`, `styles.css`, `index.html` | The page. Open `index.html` in a browser. |
+| `test/calc.test.js` | 86 checks against textbook and reference answers. Run `npm test` (needs Node.js). |
 
-## Calculators
+## Tools
 
-1. Weigh powder from molecular weight (and the reverse: what concentration did I make)
-2. Dilution, C1V1 = C2V2, solving for any one value
+**Calculators**
+1. Weigh powder from molecular weight (and the reverse)
+2. Dilute a stock, C1V1 = C2V2, solving for any value
 3. Serial dilutions
-4. Cell counting (haemocytometer, viability) and plate seeding volumes
-5. Seeding plans from doubling times of common cell lines (HeLa, HEK293, CHO-K1, A549, MCF-7, HepG2, …)
-6. Buffer recipes with Henderson–Hasselbalch, including temperature-corrected pKa
-7. DNA/RNA (A260) and protein (A280) concentration, with purity ratios
+4. Buffers: 17 ready recipes (PBS, TBS, TE, TAE, TBE, RIPA, Laemmli, running and transfer buffers, stocks) scaled to any volume and strength; mixing a working buffer from stocks, with recipes saved in the browser; designing a buffer for any pH with temperature (van 't Hoff) and ionic-strength (Davies) correction
+5. Cell counting and seeding volumes
+6. Seeding plans from doubling times of common cell lines
+7. DNA/RNA and protein concentration from absorbance
+
+**Experiment design**
+- Plate maps (6 to 384 wells; rows, columns or randomised; edge wells left out), copy to Excel or CSV
+- Dose-response series with pipetting steps and solvent check
+- Full factorial designs with replicates and randomised run order
+- Sample size and power for two-group comparisons
+
+**Simulator**: to be decided.
 
 ## Sources for reference values
 
 - Vessel areas and HeLa confluent counts: Thermo Fisher, "Useful numbers for cell culture".
 - Nucleic acid molecular weights: NEB formulas.
 - Protein ε from sequence: Pace et al. (1995), Protein Science 4:2411.
+- Buffer pKa and ionisation enthalpies: Goldberg, Kishore & Lennen (2002), J. Phys. Chem. Ref. Data 31:231.
+- Buffer recipes: Cold Spring Harbor Protocols unless noted.
 - Doubling times and confluent densities are rounded typical values: replace them with your own.

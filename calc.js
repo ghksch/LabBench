@@ -213,29 +213,52 @@
     return lag + td * Math.log2(target / n0);
   }
 
-  // ---------- 6. Buffers (Henderson–Hasselbalch) ----------
-  // pKa at 25 °C, temperature change of pKa per °C, molar masses (g/mol)
-  // of the acid form (HA) and base form (A⁻) as usually bought.
+  // ---------- 6. Buffers ----------
+  // Thermodynamic pKa at 25 °C and I = 0, and ionisation enthalpy dH (kJ/mol),
+  // from Goldberg, Kishore & Lennen (2002) J. Phys. Chem. Ref. Data 31:231
+  // (Bicine approximate). z = charge of the acid form; the base form is z − 1.
+  // acid/base: the two forms as usually bought, with molar mass (g/mol).
+  // titrate: strong acid or base used when you weigh only one form.
+  // preNaOH: moles of NaOH per mole needed before the buffering step starts
+  // (PIPES free acid must first lose a sulfonic acid proton).
   const BUFFERS = [
-    { id: 'acetate', name: 'Acetate', pKa: 4.76, dT: 0.0002,
-      acid: { name: 'Acetic acid (glacial, liquid)', mw: 60.05, density: 1.049 }, base: { name: 'Sodium acetate trihydrate', mw: 136.08 } },
-    { id: 'mes', name: 'MES', pKa: 6.15, dT: -0.011,
-      acid: { name: 'MES free acid (monohydrate)', mw: 213.25 }, base: { name: 'MES sodium salt', mw: 217.22 }, titrate: 'NaOH' },
-    { id: 'pipes', name: 'PIPES', pKa: 6.76, dT: -0.0085,
-      acid: { name: 'PIPES free acid', mw: 302.37 }, base: { name: 'PIPES sesquisodium salt', mw: 335.33 }, titrate: 'NaOH' },
-    { id: 'mops', name: 'MOPS', pKa: 7.20, dT: -0.013,
+    { id: 'acetate', name: 'Acetate', pKa: 4.756, dH: -0.41, z: 0, range: 'pH 3.8–5.8',
+      acid: { name: 'Acetic acid (glacial)', mw: 60.05, density: 1.049 }, base: { name: 'Sodium acetate trihydrate', mw: 136.08 }, titrate: 'NaOH' },
+    { id: 'mes', name: 'MES', pKa: 6.270, dH: 14.8, z: 0, range: 'pH 5.5–6.7',
+      acid: { name: 'MES free acid monohydrate', mw: 213.25 }, base: { name: 'MES sodium salt', mw: 217.22 }, titrate: 'NaOH' },
+    { id: 'pipes', name: 'PIPES', pKa: 7.141, dH: 11.2, z: -1, preNaOH: 1, range: 'pH 6.1–7.5',
+      acid: { name: 'PIPES monosodium salt', mw: 325.3 }, base: { name: 'PIPES disodium salt', mw: 347.3 }, titrate: 'NaOH',
+      start: { name: 'PIPES free acid', mw: 302.37 } },
+    { id: 'mops', name: 'MOPS', pKa: 7.184, dH: 21.1, z: 0, range: 'pH 6.5–7.9',
       acid: { name: 'MOPS free acid', mw: 209.26 }, base: { name: 'MOPS sodium salt', mw: 231.25 }, titrate: 'NaOH' },
-    { id: 'phosphate', name: 'Sodium phosphate', pKa: 7.20, dT: -0.0028,
+    { id: 'phosphate', name: 'Sodium phosphate', pKa: 7.198, dH: 3.6, z: -1, range: 'pH 5.8–8.0',
       acid: { name: 'NaH₂PO₄ · H₂O (monobasic)', mw: 137.99 }, base: { name: 'Na₂HPO₄ (dibasic, anhydrous)', mw: 141.96 } },
-    { id: 'hepes', name: 'HEPES', pKa: 7.48, dT: -0.014,
+    { id: 'hepes', name: 'HEPES', pKa: 7.564, dH: 20.4, z: 0, range: 'pH 6.8–8.2',
       acid: { name: 'HEPES free acid', mw: 238.30 }, base: { name: 'HEPES sodium salt', mw: 260.29 }, titrate: 'NaOH' },
-    { id: 'tris', name: 'Tris', pKa: 8.06, dT: -0.028,
+    { id: 'tris', name: 'Tris', pKa: 8.072, dH: 47.45, z: 1, range: 'pH 7.0–9.0',
       acid: { name: 'Tris-HCl', mw: 157.60 }, base: { name: 'Tris base', mw: 121.14 }, titrate: 'HCl' },
-    { id: 'bicine', name: 'Bicine', pKa: 8.26, dT: -0.018,
-      acid: { name: 'Bicine free acid', mw: 163.17 }, base: { name: 'Bicine sodium salt', mw: 185.15 }, titrate: 'NaOH' },
+    { id: 'tricine', name: 'Tricine', pKa: 8.135, dH: 31.37, z: 0, range: 'pH 7.4–8.8',
+      acid: { name: 'Tricine', mw: 179.17 }, base: { name: 'Tricine sodium salt', mw: 201.15 }, titrate: 'NaOH' },
+    { id: 'bicine', name: 'Bicine', pKa: 8.33, dH: 26.3, z: 0, range: 'pH 7.6–9.0',
+      acid: { name: 'Bicine', mw: 163.17 }, base: { name: 'Bicine sodium salt', mw: 185.15 }, titrate: 'NaOH' },
+    { id: 'borate', name: 'Borate', pKa: 9.237, dH: 13.8, z: 0, range: 'pH 8.5–10',
+      acid: { name: 'Boric acid', mw: 61.83 }, base: { name: 'Sodium borate (from boric acid + NaOH)', mw: 61.83 }, titrate: 'NaOH', noMix: true },
+    { id: 'glycine', name: 'Glycine–NaOH', pKa: 9.780, dH: 44.2, z: 0, range: 'pH 8.6–10.6',
+      acid: { name: 'Glycine', mw: 75.07 }, base: { name: 'Sodium glycinate', mw: 97.05 }, titrate: 'NaOH' },
+    { id: 'carbonate', name: 'Carbonate–bicarbonate', pKa: 10.329, dH: 14.70, z: -1, range: 'pH 9.2–10.8',
+      acid: { name: 'NaHCO₃ (sodium bicarbonate)', mw: 84.01 }, base: { name: 'Na₂CO₃ (sodium carbonate, anhydrous)', mw: 105.99 } },
   ];
 
-  const pKaAt = (b, tempC = 25) => b.pKa + (b.dT || 0) * (tempC - 25);
+  const R = 8.314462618, LN10 = Math.LN10;
+  // van 't Hoff: pKa(T) = pKa(25 °C) + dH / (R ln10) × (1/T − 1/298.15)
+  function pKaAt(b, tempC = 25) {
+    const T = tempC + 273.15;
+    return b.pKa + ((b.dH || 0) * 1000) / (R * LN10) * (1 / T - 1 / 298.15);
+  }
+  // Debye–Hückel constant A for water, as a function of °C.
+  const debyeA = (tempC = 25) => 0.4918 + 6.6098e-4 * tempC + 5.0231e-6 * tempC * tempC;
+  // Davies equation term: √I/(1+√I) − 0.3·I
+  const davies = (I) => Math.sqrt(I) / (1 + Math.sqrt(I)) - 0.3 * I;
 
   // ratio [A⁻]/[HA] = 10^(pH − pKa)
   function hh({ pH, pKa, total }) {
@@ -244,26 +267,186 @@
     const fBase = ratio / (1 + ratio);
     return { ratio, fBase, fAcid: 1 - fBase, base: total * fBase, acid: total * (1 - fBase) };
   }
-  // pH from a known ratio (or amounts) of base and acid forms.
   const phFromRatio = ({ pKa, base, acid }) => pKa + Math.log10(base / acid);
 
-  function bufferRecipe({ buffer, pH, conc, concUnit = 'M', vol, volUnit = 'L', tempC = 25 }) {
+  // Ionic strength I = ½ Σ c·z² of the buffer species, the counter-ions that
+  // balance their charge (Na⁺ or Cl⁻) and any extra 1:1 salt (e.g. NaCl).
+  function bufferIonicStrength({ z, acidM, baseM, saltM = 0 }) {
+    const net = acidM * z + baseM * (z - 1);
+    return 0.5 * (acidM * z * z + baseM * (z - 1) * (z - 1) + Math.abs(net)) + saltM;
+  }
+
+  // Full solution: temperature-corrected pKa, then (optionally) the apparent
+  // pKa at the solution's ionic strength (Davies), solved self-consistently.
+  function solveBuffer({ buffer, pH, total, tempC = 25, saltM = 0, ionic = true }) {
+    need(isFinite(pH), 'Enter a target pH.');
+    need(pos(total), 'Enter a buffer concentration above zero.');
+    const pKaT = pKaAt(buffer, tempC);
+    let pKa = pKaT, r, I = saltM;
+    for (let i = 0; i < 50; i++) {
+      r = hh({ pH, pKa, total });
+      I = bufferIonicStrength({ z: buffer.z, acidM: r.acid, baseM: r.base, saltM });
+      const next = ionic ? pKaT + debyeA(tempC) * davies(I) * (2 * buffer.z - 1) : pKaT;
+      if (Math.abs(next - pKa) < 1e-7) { pKa = next; break; }
+      pKa = next;
+    }
+    r = hh({ pH, pKa, total });
+    return { pKaT, pKa, I, ...r };
+  }
+
+  // What the pH meter should read at `setC` so the buffer is at `pH` when used at `useC`.
+  // The base:acid ratio stays fixed, so pH moves with the pKa.
+  const phAtTemp = ({ buffer, pH, useC, setC }) => pH + pKaAt(buffer, setC) - pKaAt(buffer, useC);
+
+  function bufferRecipe({ buffer, pH, conc, concUnit = 'M', vol, volUnit = 'L', tempC = 25, saltM = 0, ionic = true }) {
     need(pos(conc) && pos(vol), 'Enter the buffer concentration and volume.');
-    const pKa = pKaAt(buffer, tempC);
     const total = toBase(conc, concUnit), L = toBase(vol, volUnit);
-    const r = hh({ pH, pKa, total });
+    const r = solveBuffer({ buffer, pH, total, tempC, saltM, ionic });
     const molBase = r.base * L, molAcid = r.acid * L;
     const res = {
-      pKa, ratio: r.ratio, fBase: r.fBase, fAcid: r.fAcid,
+      pKaT: r.pKaT, pKa: r.pKa, I: r.I, ratio: r.ratio, fBase: r.fBase, fAcid: r.fAcid,
       baseM: r.base, acidM: r.acid,
-      mix: { acidG: molAcid * buffer.acid.mw, baseG: molBase * buffer.base.mw },
-      outOfRange: Math.abs(pH - pKa) > 1,
+      mix: buffer.noMix ? null : { acidG: molAcid * buffer.acid.mw, baseG: molBase * buffer.base.mw },
+      outOfRange: Math.abs(pH - r.pKa) > 1,
     };
-    if (buffer.acid.density) res.mix.acidMl = res.mix.acidG / buffer.acid.density;
-    // Single-form route: weigh one form, then titrate with strong acid/base.
-    if (buffer.titrate === 'NaOH') res.titrate = { start: buffer.acid, startG: total * L * buffer.acid.mw, reagent: 'NaOH', mol: molBase };
+    if (res.mix && buffer.acid.density) res.mix.acidMl = res.mix.acidG / buffer.acid.density;
+    if (buffer.titrate === 'NaOH') {
+      const start = buffer.start || buffer.acid;
+      res.titrate = { start, startG: total * L * start.mw, reagent: 'NaOH', mol: molBase + (buffer.preNaOH || 0) * total * L };
+    }
     if (buffer.titrate === 'HCl') res.titrate = { start: buffer.base, startG: total * L * buffer.base.mw, reagent: 'HCl', mol: molAcid };
     return res;
+  }
+
+  // ---------- 6b. Ready recipes ----------
+  // Concentrations are for 1×. u: 'mM' | 'M' | 'w/v' (% w/v) | 'v/v' (% v/v).
+  // stock: a common stock solution the component can be pipetted from.
+  const S = {
+    tris: (pH) => ({ c: 1, u: 'M', label: '1 M Tris-HCl pH ' + pH }),
+    nacl: { c: 5, u: 'M', label: '5 M NaCl' },
+    kcl: { c: 3, u: 'M', label: '3 M KCl' },
+    edta: { c: 0.5, u: 'M', label: '0.5 M EDTA pH 8.0' },
+    sds: { c: 10, u: 'w/v', label: '10 % SDS' },
+    np40: { c: 10, u: 'v/v', label: '10 % NP-40' },
+    triton: { c: 10, u: 'v/v', label: '10 % Triton X-100' },
+    tween: { c: 10, u: 'v/v', label: '10 % Tween 20' },
+    doc: { c: 10, u: 'w/v', label: '10 % sodium deoxycholate' },
+    mgcl2: { c: 1, u: 'M', label: '1 M MgCl₂' },
+    hepes: (pH) => ({ c: 1, u: 'M', label: '1 M HEPES-NaOH pH ' + pH }),
+    glycerol: { c: 100, u: 'v/v', label: 'glycerol (100 %)' },
+    dtt: { c: 1, u: 'M', label: '1 M DTT' },
+  };
+  const C = (n, mw, c, u, extra = {}) => Object.assign({ n, mw, c, u }, extra);
+  const RECIPES = [
+    { id: 'pbs', group: 'Salines', name: 'PBS', long: 'Phosphate-buffered saline', pH: 7.4, adjust: 'HCl', folds: [1, 10], fold: 1,
+      comps: [C('NaCl', 58.44, 137, 'mM', { stock: S.nacl }), C('KCl', 74.55, 2.7, 'mM', { stock: S.kcl }), C('Na₂HPO₄ (anhydrous)', 141.96, 10, 'mM'), C('KH₂PO₄', 136.09, 1.8, 'mM')],
+      notes: ['10× PBS can crystallise in the fridge: warm it to dissolve.', 'Autoclave or filter (0.22 µm) for cell culture.'], src: 'Cold Spring Harbor Protocols' },
+    { id: 'pbst', group: 'Salines', name: 'PBS-T', long: 'PBS with 0.1 % Tween 20 (wash buffer)', pH: 7.4, adjust: 'HCl', folds: [1], fold: 1,
+      comps: [C('NaCl', 58.44, 137, 'mM', { stock: S.nacl }), C('KCl', 74.55, 2.7, 'mM', { stock: S.kcl }), C('Na₂HPO₄ (anhydrous)', 141.96, 10, 'mM'), C('KH₂PO₄', 136.09, 1.8, 'mM'), C('Tween 20', 0, 0.1, 'v/v', { stock: S.tween })],
+      notes: ['Tween 20 is viscous: pipette slowly or add from a 10 % stock.'], src: 'Cold Spring Harbor Protocols' },
+    { id: 'tbs', group: 'Salines', name: 'TBS', long: 'Tris-buffered saline', pH: 7.5, folds: [1, 10], fold: 1, titr: { buffer: 'tris', comp: 0 },
+      comps: [C('Tris base', 121.14, 50, 'mM', { stock: S.tris('7.5') }), C('NaCl', 58.44, 150, 'mM', { stock: S.nacl })],
+      notes: ['Set the pH at the temperature you will use it: Tris pH rises about 0.03 per °C as it cools.'], src: 'Cold Spring Harbor Protocols' },
+    { id: 'tbst', group: 'Salines', name: 'TBS-T', long: 'TBS with 0.1 % Tween 20 (western blot wash)', pH: 7.5, folds: [1], fold: 1, titr: { buffer: 'tris', comp: 0 },
+      comps: [C('Tris base', 121.14, 50, 'mM', { stock: S.tris('7.5') }), C('NaCl', 58.44, 150, 'mM', { stock: S.nacl }), C('Tween 20', 0, 0.1, 'v/v', { stock: S.tween })],
+      notes: [], src: 'Cold Spring Harbor Protocols' },
+    { id: 'hbs', group: 'Salines', name: '2× HBS', long: 'HEPES-buffered saline for calcium phosphate transfection', pH: 7.05, folds: [1], fold: 1, titr: { buffer: 'hepes', comp: 0 },
+      comps: [C('HEPES free acid', 238.30, 50, 'mM'), C('NaCl', 58.44, 280, 'mM', { stock: S.nacl }), C('Na₂HPO₄ (anhydrous)', 141.96, 1.5, 'mM')],
+      notes: ['The pH is critical (7.05 ± 0.05): it decides whether the precipitate forms.', 'Filter-sterilise; store frozen in aliquots.'], src: 'Cold Spring Harbor Protocols' },
+    { id: 'te', group: 'Nucleic acids', name: 'TE', long: 'Tris-EDTA for storing DNA', pH: 8.0, folds: [1, 10, 100], fold: 1, titr: { buffer: 'tris', comp: 0 },
+      comps: [C('Tris base', 121.14, 10, 'mM', { stock: S.tris('8.0') }), C('EDTA disodium dihydrate', 372.24, 1, 'mM', { stock: S.edta })],
+      notes: ['Easiest from 1 M Tris-HCl pH 8.0 and 0.5 M EDTA stocks.'], src: 'Cold Spring Harbor Protocols' },
+    { id: 'tae', group: 'Nucleic acids', name: 'TAE', long: 'Tris-acetate-EDTA gel running buffer', folds: [1, 50], fold: 50, noAdjust: 'pH is about 8.3; no need to adjust.',
+      comps: [C('Tris base', 121.14, 40, 'mM'), C('Glacial acetic acid', 60.05, 20, 'mM', { density: 1.049 }), C('EDTA disodium dihydrate', 372.24, 1, 'mM', { stock: S.edta })],
+      notes: ['50× TAE: 242 g Tris, 57.1 mL acetic acid, 100 mL 0.5 M EDTA per litre (CSH).'], src: 'Cold Spring Harbor Protocols' },
+    { id: 'tbe', group: 'Nucleic acids', name: 'TBE', long: 'Tris-borate-EDTA gel running buffer', folds: [0.5, 1, 5, 10], fold: 10, noAdjust: 'pH is about 8.3; no need to adjust.',
+      comps: [C('Tris base', 121.14, 89, 'mM'), C('Boric acid', 61.83, 89, 'mM'), C('EDTA disodium dihydrate', 372.24, 2, 'mM', { stock: S.edta })],
+      notes: ['10× TBE precipitates over time; 5× keeps better.', 'Most gels run in 0.5× TBE.'], src: 'Cold Spring Harbor Protocols' },
+    { id: 'ripa', group: 'Lysis', name: 'RIPA', long: 'Strong lysis buffer for whole-cell protein extracts', pH: 8.0, folds: [1], fold: 1, titr: { buffer: 'tris', comp: 0 },
+      comps: [C('Tris base', 121.14, 50, 'mM', { stock: S.tris('8.0') }), C('NaCl', 58.44, 150, 'mM', { stock: S.nacl }), C('NP-40 (or IGEPAL CA-630)', 0, 1, 'v/v', { stock: S.np40 }), C('Sodium deoxycholate', 0, 0.5, 'w/v', { stock: S.doc }), C('SDS', 0, 0.1, 'w/v', { stock: S.sds })],
+      notes: ['Add protease and phosphatase inhibitors just before use.', 'Keep on ice; deoxycholate is light-sensitive.'], src: 'Cold Spring Harbor Protocols' },
+    { id: 'np40', group: 'Lysis', name: 'NP-40 lysis buffer', long: 'Milder lysis for cytoplasmic and membrane proteins', pH: 8.0, folds: [1], fold: 1, titr: { buffer: 'tris', comp: 0 },
+      comps: [C('Tris base', 121.14, 50, 'mM', { stock: S.tris('8.0') }), C('NaCl', 58.44, 150, 'mM', { stock: S.nacl }), C('NP-40 (or IGEPAL CA-630)', 0, 1, 'v/v', { stock: S.np40 })],
+      notes: ['Add protease inhibitors just before use.'], src: 'Common laboratory recipe' },
+    { id: 'laemmli', group: 'Protein gels', name: '2× SDS sample buffer', long: 'Laemmli loading buffer', pH: 6.8, folds: [1], fold: 1, titr: { buffer: 'tris', comp: 0 },
+      comps: [C('Tris base', 121.14, 100, 'mM', { stock: S.tris('6.8') }), C('SDS', 0, 4, 'w/v', { stock: S.sds }), C('Glycerol', 0, 20, 'v/v', { stock: S.glycerol }), C('Bromophenol blue', 0, 0.2, 'w/v'), C('DTT', 154.25, 200, 'mM', { stock: S.dtt, fresh: true })],
+      notes: ['Add DTT (or 5 % 2-mercaptoethanol) just before use.', 'Mix 1:1 with sample and heat 5 min at 95 °C.'], src: 'Cold Spring Harbor Protocols' },
+    { id: 'running', group: 'Protein gels', name: 'SDS-PAGE running buffer', long: 'Tris-glycine-SDS', folds: [1, 10], fold: 10, noAdjust: 'pH is about 8.3; do not adjust.',
+      comps: [C('Tris base', 121.14, 25, 'mM'), C('Glycine', 75.07, 192, 'mM'), C('SDS', 0, 0.1, 'w/v', { stock: S.sds })],
+      notes: ['10×: 30.3 g Tris, 144 g glycine, 10 g SDS per litre.'], src: 'Cold Spring Harbor Protocols' },
+    { id: 'towbin', group: 'Protein gels', name: 'Transfer buffer', long: 'Towbin buffer for wet western blot transfer', folds: [1], fold: 1, noAdjust: 'pH is about 8.3; do not adjust.',
+      comps: [C('Tris base', 121.14, 25, 'mM'), C('Glycine', 75.07, 192, 'mM'), C('Methanol', 0, 20, 'v/v')],
+      notes: ['Chill before use. Add methanol last; for large proteins use 10 % methanol.'], src: 'Towbin et al. 1979' },
+    { id: 'tris1m', group: 'Stock solutions', name: '1 M Tris-HCl', long: 'Tris stock, pH of your choice', pH: 8.0, folds: [1], fold: 1, titr: { buffer: 'tris', comp: 0 },
+      comps: [C('Tris base', 121.14, 1000, 'mM')],
+      notes: ['CSH: about 70 mL (pH 7.4), 60 mL (pH 7.6) or 42 mL (pH 8.0) of concentrated HCl per litre. Add it slowly and let the solution cool before the final pH.'], src: 'Cold Spring Harbor Protocols' },
+    { id: 'edta05', group: 'Stock solutions', name: '0.5 M EDTA pH 8.0', long: 'EDTA stock', folds: [1], fold: 1, noAdjust: 'Add about 20 g NaOH pellets per litre: EDTA only dissolves near pH 8.0.',
+      comps: [C('EDTA disodium dihydrate', 372.24, 500, 'mM')], notes: [], src: 'Cold Spring Harbor Protocols' },
+    { id: 'nacl5m', group: 'Stock solutions', name: '5 M NaCl', long: 'Salt stock', folds: [1], fold: 1, noAdjust: 'No pH adjustment needed.',
+      comps: [C('NaCl', 58.44, 5000, 'mM')], notes: [], src: 'Cold Spring Harbor Protocols' },
+    { id: 'hepes1m', group: 'Stock solutions', name: '1 M HEPES', long: 'HEPES stock, pH of your choice', pH: 7.4, folds: [1], fold: 1, titr: { buffer: 'hepes', comp: 0 },
+      comps: [C('HEPES free acid', 238.30, 1000, 'mM')], notes: ['Filter-sterilise; protect from light.'], src: 'Common laboratory recipe' },
+  ];
+
+  const SALTS = /^(NaCl|KCl)$/;
+  // Scale a recipe to a volume and strength (fold), with the titrant estimate.
+  function scaleRecipe({ recipe, vol, volUnit = 'L', fold, pH, tempC = 25 }) {
+    need(pos(vol), 'Enter the volume you want to make.');
+    const f = fold || recipe.fold || 1;
+    const mL = toBase(vol, volUnit) * 1000;
+    const lines = recipe.comps.map((c) => {
+      const line = { name: c.n, conc: c.c * f, u: c.u, fresh: !!c.fresh };
+      if (c.u === 'w/v') line.g = (c.c * f / 100) * mL;
+      else if (c.u === 'v/v') line.mL = (c.c * f / 100) * mL;
+      else {
+        const M = c.c * f * (c.u === 'mM' ? 1e-3 : 1);
+        line.M = M;
+        line.g = M * (mL / 1000) * c.mw;
+        if (c.density) line.mL = line.g / c.density;
+      }
+      if (c.stock) {
+        const sb = c.stock.u === 'M' ? c.stock.c : c.stock.c; // same unit family as component
+        const comp = c.u === 'mM' ? c.c * f / 1000 : c.u === 'M' ? c.c * f : c.c * f;
+        const stockMl = (comp / sb) * mL;
+        if (stockMl <= mL) line.stock = { label: c.stock.label, mL: stockMl };
+      }
+      return line;
+    });
+    const out = { lines, fold: f, mL };
+    if (recipe.titr) {
+      const buffer = BUFFERS.find((b) => b.id === recipe.titr.buffer);
+      const bc = lines[recipe.titr.comp];
+      const saltM = lines.filter((l) => SALTS.test(l.name)).reduce((s, l) => s + l.M, 0);
+      const r = solveBuffer({ buffer, pH: pH ?? recipe.pH, total: bc.M, tempC, saltM });
+      const molPerL = buffer.titrate === 'HCl' ? r.acid : r.base + (buffer.preNaOH || 0) * bc.M;
+      out.titrant = { reagent: buffer.titrate, mol: molPerL * mL / 1000, pKa: r.pKa, I: r.I };
+    }
+    return out;
+  }
+
+  // ---------- 6c. Mixing a working solution from stocks ----------
+  // rows: [{name, stock, stockUnit, final, finalUnit}] (concentration units from UNITS);
+  // returns the volume of each stock and the water to add.
+  function mixFromStocks({ rows, vol, volUnit = 'L' }) {
+    need(pos(vol), 'Enter the final volume.');
+    need(rows.length > 0, 'Add at least one ingredient.');
+    const V = toBase(vol, volUnit);
+    const out = rows.map((r, i) => {
+      const label = r.name || 'Ingredient ' + (i + 1);
+      need(pos(r.stock) && pos(r.final), label + ': enter the stock and final concentrations.');
+      const a = pctOrUnit(r.stockUnit), b = pctOrUnit(r.finalUnit);
+      need(a.family === b.family, label + ': stock and final must use the same kind of unit (molar, mass, % or ×).');
+      const s = r.stock * a.factor, fin = r.final * b.factor;
+      need(fin <= s, label + ': the final concentration is higher than the stock.');
+      return { name: label, vol: (fin / s) * V, fold: s / fin };
+    });
+    const used = out.reduce((s, r) => s + r.vol, 0);
+    need(used <= V * (1 + 1e-9), 'The stocks add up to more than the final volume. Use stronger stocks or a bigger volume.');
+    return { rows: out, water: V - used, V };
+  }
+  function pctOrUnit(u) {
+    if (u === '% v/v' || u === '% w/v') return { family: u, factor: 1 };
+    return unitInfo(u);
   }
 
   // ---------- 7. Absorbance ----------
@@ -331,7 +514,8 @@
     massToWeigh, molarityFromMass, dilution, serialDilution,
     hemocytometer, viability, seeding, VESSELS,
     CELL_LINES, cellsAt, seedForTarget, seedForConfluence, hoursToConfluence,
-    BUFFERS, pKaAt, hh, phFromRatio, bufferRecipe,
+    BUFFERS, pKaAt, debyeA, hh, phFromRatio, bufferIonicStrength, solveBuffer, phAtTemp, bufferRecipe,
+    RECIPES, scaleRecipe, mixFromStocks,
     NA_FACTORS, nucleicAcid, nucleicMW, proteinBeer, proteinE1pct, epsFromSequence, warburg, PROTEINS,
     REAGENTS,
   };
