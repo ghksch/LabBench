@@ -26,5 +26,16 @@
 <script src="calc.js"></script>
 <script src="design.js"></script>
 <script src="app.js"></script>
+<script>
+setTimeout(function () {
+  if (window.LabCalc && window.LabDesign && document.querySelector('#menu a')) return;
+  var v = document.getElementById('view');
+  if (v) v.innerHTML = '<div style="max-width:560px;font:16px/1.5 system-ui,sans-serif;padding:16px;border:2px solid #e07b00;border-radius:12px;background:#fff4e2;color:#5a3300">' +
+    '<h2 style="margin:0 0 8px">The page could not load its other files</h2>' +
+    '<p>This page needs styles.css, calc.js, design.js and app.js in the same folder. That usually happens when it is opened straight from a zip file.</p>' +
+    '<p><b>Easiest fix:</b> open <b>lab-bench.html</b> instead. It is one file with everything inside and works with a double-click.</p>' +
+    '<p>Or: right-click the zip, choose <b>Extract all</b>, then open index.html from the extracted folder.</p></div>';
+}, 1500);
+</script>
 </body>
 </html>

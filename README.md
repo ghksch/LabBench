@@ -2,6 +2,12 @@
 
 Lab calculators for biochemistry and cell biology. Private for now.
 
+## Open it
+
+Double-click **`lab-bench.html`**. It is one file with everything inside, so it works even straight from a downloaded zip and without internet.
+
+`index.html` is the developer version: it needs the other files next to it, so extract the zip first. After changing the source files, run `npm run build` to refresh `lab-bench.html`.
+
 ## What's in it
 
 | File | What it is |
@@ -9,6 +15,8 @@ Lab calculators for biochemistry and cell biology. Private for now.
 | `calc.js` | Calculator maths as plain functions (no page code). |
 | `design.js` | Experiment-design maths: plate maps, dose series, factorial designs, sample size. |
 | `app.js`, `styles.css`, `index.html` | The page. Open `index.html` in a browser. |
+| `lab-bench.html` | Single-file build of the page (from `npm run build`). |
+| `build.js` | Makes `lab-bench.html` by inlining the CSS and scripts. |
 | `test/calc.test.js` | 86 checks against textbook and reference answers. Run `npm test` (needs Node.js). |
 
 ## Tools

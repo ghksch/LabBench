@@ -3,5 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "description": "Lab calculators for biochemistry and cell biology",
-  "scripts": { "test": "node test/calc.test.js" }
+  "scripts": {
+    "test": "node test/calc.test.js",
+    "build": "node build.js"
+  }
 }
