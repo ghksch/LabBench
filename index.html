@@ -4,31 +4,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lab bench calculator</title>
-<meta name="claude:search" content="A lab bench calculator for biochemistry and cell culture. Work out how much powder to weigh from molecular weight, C1V1 and serial dilutions, cell counts and seeding volumes, seeding plans from cell-line doubling times, Henderson–Hasselbalch buffer recipes, and DNA, RNA or protein concentration from absorbance. Styled like a precision instrument with large live readouts and the worked sum under each answer.">
+<meta name="claude:search" content="A lab bench calculator, the first section of a lab toolkit with experiment design and simulator sections to come, for biochemistry and cell culture. Work out how much powder to weigh from molecular weight, C1V1 and serial dilutions, cell counts and seeding volumes, seeding plans from cell-line doubling times, Henderson–Hasselbalch buffer recipes, and DNA, RNA or protein concentration from absorbance. White, green and blue with a faint hexagon lattice, large live readouts and the worked sum under each answer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE work tool for the bench: calm, exact, nothing decorative
-   IDEA a precision lab instrument: aluminium body, black type, one orange pointer for the answer
+/* VOICE work tool for the bench: calm, exact, a quiet hint of cyber-bio
+   IDEA a clean lab instrument screen: white body, deep blue-green ink, green for answers, blue for liquids
    PICTURE each calculator's live result drawn large: tubes, plate wells, growth curve, buffer curve
-   COLOUR aluminium #e9eaec ground, white panels, black ink, orange #ff4f00 for results; night #141517
-   TYPE Geist 600 display + Geist text, tabular figures in readouts
-   LAYOUT title and tab strip across the top; inputs left, sticky readout right; phone: readout above inputs */
-:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#ffffff,#1d1f22);--ink:light-dark(#111214,#ececec);--mut:light-dark(#5b5f66,#a3a7ad);--line:light-dark(#cfd1d5,#33363b);--acc:light-dark(#e64600,#ff6a2b);--accs:light-dark(#ffe3d6,#4a2414);--liq:light-dark(#ff4f00,#ff6a2b);--warn:light-dark(#8a4b00,#ffc27a);--warnbg:light-dark(#fff1dc,#3a2a12)}
+   COLOUR white ground, ink #0b2530, green #009e6a answers, blue #1f63d6 liquids; night #071318
+   TYPE Sora 600 display + Geist text, tabular figures in readouts
+   LAYOUT header band with faint hex lattice; section switcher (Calculators / Design / Simulator) above grouped calculator tabs; inputs left, sticky readout right */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#071318);--soft:light-dark(#f2f8f6,#0c1d22);--panel:light-dark(#ffffff,#0e1f25);--ink:light-dark(#0b2530,#e3f1ee);--mut:light-dark(#4f6670,#93aeb0);--line:light-dark(#d3e1e0,#1f3a40);--acc:light-dark(#00875a,#3ddc97);--accs:light-dark(#dff5ec,#0f3a2c);--blue:light-dark(#1f63d6,#6aa5ff);--liq:light-dark(#1f63d6,#5b9bff);--warn:light-dark(#8a4b00,#ffc27a);--warnbg:light-dark(#fff1dc,#3a2a12)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
-header{padding:28px 0 12px}
+header{padding:30px 0 14px}
+.top{background:var(--soft);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='48' viewBox='0 0 56 48'%3E%3Cpath d='M14 0h28l14 24-14 24H14L0 24z' fill='none' stroke='%2300875a' stroke-opacity='.09'/%3E%3C/svg%3E");border-bottom:1px solid var(--line)}
+h1,h2{font-family:Sora,Geist,system-ui,sans-serif}
 h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;font-weight:650;margin:0 0 6px;text-wrap:balance}
 header p{margin:0;color:var(--mut);max-width:62ch}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink);margin-top:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 1px 0 var(--line)}
+nav::after{content:'';display:block;height:2px;background:linear-gradient(90deg,var(--acc),var(--blue))}
+.sect{display:flex;gap:6px;flex-wrap:wrap;padding:14px 0 6px}
+.sect a{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);color:var(--mut);text-decoration:none;font-weight:600;font-size:15px}
+.sect a[aria-current=page]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.sect a .soon{font-size:12px;font-weight:550;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--mut)}
+.grp{flex:none;align-self:center;font-size:13px;color:var(--mut);padding:0 2px 0 10px;border-left:1px solid var(--line);margin-left:6px}
+.grp:first-child{border:0;margin:0;padding-left:0}
+.later{display:none;padding:40px 0 60px;max-width:62ch}
+.later.on{display:block}
+.later ul{padding-left:1.2em}
 nav .row{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 nav button{flex:none;font:inherit;font-weight:550;background:none;border:0;color:var(--mut);padding:12px 14px;min-height:44px;cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
 nav button:hover{color:var(--ink)}
-nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+nav button[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc)}
 nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 section.calc{display:none;padding:22px 0 40px}
 section.calc.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}
@@ -60,7 +72,7 @@ input:disabled{background:var(--accs);border-color:var(--acc);color:var(--ink);f
 .steps{margin:10px 0 0;padding-left:1.3em}
 .steps li{margin:4px 0}
 .steps b,.nw{white-space:nowrap}
-.sum{margin-top:12px;padding:10px 12px;border-left:3px solid var(--ink);background:var(--bg);font-size:14px;overflow-wrap:anywhere}
+.sum{margin-top:12px;padding:10px 12px;border-left:3px solid var(--acc);background:var(--soft);font-size:14px;overflow-wrap:anywhere}
 .sum b{font-weight:600}
 .err{display:none;margin:8px 0 0;padding:10px 12px;border-radius:6px;background:var(--warnbg);color:var(--warn);font-size:14px;font-weight:550}
 .out.bad .err{display:block}
@@ -74,7 +86,7 @@ input:disabled{background:var(--accs);border-color:var(--acc);color:var(--ink);f
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 svg text{font:13px Geist,system-ui,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
 .tube{display:grid;grid-template-columns:70px minmax(0,1fr);gap:16px;align-items:stretch;margin:12px 0}
-.tb{height:190px;border:2px solid var(--ink);border-top:0;border-radius:0 0 30px 30px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:var(--bg)}
+.tb{height:190px;border:2px solid var(--ink);border-top:0;border-radius:0 0 30px 30px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:var(--soft)}
 .tb .d{background:color-mix(in srgb,var(--liq) 14%,transparent)}
 .tb .s{background:var(--liq)}
 .tleg{display:flex;flex-direction:column;justify-content:flex-end;gap:10px;font-size:15px}
@@ -85,7 +97,7 @@ svg text{font:13px Geist,system-ui,sans-serif;fill:var(--mut);paint-order:stroke
 .flask{height:80px;border:2px solid var(--ink);border-radius:12px;margin:12px 0 4px;max-width:420px;background:color-mix(in srgb,var(--liq) 30%,transparent)}
 .meter{margin:10px 0}
 .meter .t{display:flex;justify-content:space-between;font-size:14px;gap:10px}
-.meter .bar{position:relative;height:12px;border-radius:6px;background:var(--bg);border:1px solid var(--line);margin-top:4px}
+.meter .bar{position:relative;height:12px;border-radius:6px;background:var(--soft);border:1px solid var(--line);margin-top:4px}
 .meter .ok{position:absolute;top:0;bottom:0;background:color-mix(in srgb,#2e9b5f 30%,transparent)}
 .meter .p{position:absolute;top:-5px;width:4px;height:20px;margin-left:-2px;background:var(--acc);border-radius:2px}
 table{border-collapse:collapse;width:100%;font-size:14px;margin-top:10px}
@@ -104,20 +116,32 @@ footer a{color:inherit}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="top"><div class="wrap">
 <header>
   <h1>Lab bench calculator</h1>
-  <p>Seven everyday calculations with the working shown. Numbers accept a comma or a point, and 1.2e6 or 1.2x10^6 for big counts. Your last inputs stay in this browser.</p>
+  <p>Everyday calculations with the working shown. Numbers accept a comma or a point, and 1.2e6 or 1.2x10^6 for big counts. Your last inputs stay in this browser.</p>
 </header>
-<nav aria-label="Calculators"><div class="row" role="tablist">
+<div class="sect" aria-label="Sections">
+  <a href="#weigh" data-sec="calc">Calculators</a>
+  <a href="#design" data-sec="design">Experiment design <span class="soon">next</span></a>
+  <a href="#simulator" data-sec="simulator">Simulator <span class="soon">later</span></a>
+</div>
+</div></div>
+<nav aria-label="Calculators" id="calcnav"><div class="wrap"><div class="row" role="tablist">
+  <span class="grp">Solutions</span>
   <button role="tab" data-t="weigh">Weigh powder</button>
   <button role="tab" data-t="dilute">Dilute C1V1</button>
   <button role="tab" data-t="serial">Serial dilution</button>
+  <button role="tab" data-t="buffer">Buffer recipe</button>
+  <span class="grp">Cells</span>
   <button role="tab" data-t="seed">Count &amp; seed</button>
   <button role="tab" data-t="growth">Plan by growth</button>
-  <button role="tab" data-t="buffer">Buffer recipe</button>
+  <span class="grp">Measure</span>
   <button role="tab" data-t="absorb">Absorbance</button>
-</div></nav>
+</div></div></nav>
+<div class="wrap">
+<section class="later" id="p-design"><h2>Experiment design</h2><p>Coming next. This section will sit apart from the calculators and grow in small steps, for example:</p><ul><li>Plate layouts with controls and replicates</li><li>Dose-response series built from the dilution maths</li><li>Sample size and replicate planning</li></ul></section>
+<section class="later" id="p-simulator"><h2>Experiment simulator</h2><p>Planned for later: try out an experiment on screen before using real cells and reagents, built on the same growth and buffer maths as the calculators.</p></section>
 
 <!-- 1. Weigh -->
 <section class="calc" id="p-weigh">
@@ -771,13 +795,22 @@ for (const b of document.querySelectorAll('.copy[data-src]')) {
   });
 }
 const tabs = [...document.querySelectorAll('nav button')];
+let lastCalc = 'weigh';
+document.querySelector('.sect a[data-sec=calc]').addEventListener('click', (e) => { e.preventDefault(); location.hash = lastCalc; });
+const LATER = ['design', 'simulator'];
 function showTab(t) {
-  if (!CALCS[t]) t = 'weigh';
+  const later = LATER.includes(t);
+  if (!later && !CALCS[t]) t = 'weigh';
+  for (const a of document.querySelectorAll('.sect a')) {
+    if (a.dataset.sec === (later ? t : 'calc')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  }
+  $('calcnav').classList.toggle('hide', later);
+  for (const k of LATER) $('p-' + k).classList.toggle('on', k === t);
   for (const b of tabs) b.setAttribute('aria-selected', b.dataset.t === t);
   for (const k in CALCS) $('p-' + k).classList.toggle('on', k === t);
-  run(t);
+  if (!later) run(t);
 }
-for (const b of tabs) b.addEventListener('click', () => { location.hash = b.dataset.t; showTab(b.dataset.t); });
+for (const b of tabs) b.addEventListener('click', () => { lastCalc = b.dataset.t; location.hash = b.dataset.t; showTab(b.dataset.t); });
 window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
 showTab(location.hash.slice(1));
 const roS = new ResizeObserver(() => { try { drawTubes && run('serial'); } catch (e) {} });
