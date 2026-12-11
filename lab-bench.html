@@ -52,6 +52,7 @@ main{min-width:0;padding:28px clamp(16px,3vw,40px) 80px}
 .cardlink b{display:block;font-size:16px}
 .cardlink span{display:block;color:var(--mut);font-size:14px;line-height:1.4;margin-top:2px}
 .cardlink.off{opacity:.65}
+.cardlink .tbd{display:inline-block;margin-left:6px;vertical-align:2px}
 /* tool */
 .th{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
 .crumb{margin:0;font-size:14px;color:var(--mut);font-weight:600}
@@ -1461,7 +1462,7 @@ const TOOLS = [
       say: conds.length + ' conditions with ' + map.needed + ' wells in total.',
       copies: [{ label: 'Copy for Excel (plate grid)', text: D.plateToTSV(map, names) }, { label: 'Copy as CSV list', text: D.plateToCSV(map, names) }] };
   } },
-{ id: 'dose', sec: S_DES, icon: 'dose', title: 'Dose-response series', short: 'Plan doses and how to pipette them.',
+{ id: 'dose', sec: S_DES, soon: true, icon: 'dose', title: 'Dose-response series', short: 'Plan doses and how to pipette them.',
   intro: 'Choose a top dose and step; get every dose, how to make them, and the solvent level.',
   fields: [
     { id: 'top', t: 'unit', us: 'molar', label: 'Highest final dose', def: '10', du: 'µM', half: true },
@@ -1495,7 +1496,7 @@ const TOOLS = [
       how: 'Each dose = top ÷ step<sup>n</sup>. Tubes are ' + k + '× because ' + F(v.av) + ' µL goes into ' + F(v.wv) + ' µL final. Carry volume = ' + F(v.sv) + ' ÷ (' + F(Number(v.step), 4) + ' − 1).',
       copies: [{ label: 'Copy dose list', text: 'dose,well_conc_' + u + ',tube_conc_' + u + '\n' + doses.map((d, i) => (i + 1) + ',' + Number(d.toPrecision(4)) + ',' + Number((d * r.k).toPrecision(4))).join('\n') }] };
   } },
-{ id: 'doe', sec: S_DES, icon: 'doe', title: 'Factorial design', short: 'Every combination of your factors, in a run order.',
+{ id: 'doe', sec: S_DES, soon: true, icon: 'doe', title: 'Factorial design', short: 'Every combination of your factors, in a run order.',
   intro: 'List the factors you change and their levels; get every combination with replicates, in random order.',
   fields: [
     { id: 'fac', t: 'rows', label: 'Factors and levels', cls: 'fcrow', cols: [{ k: 'name', t: 'txt', ph: 'Factor', head: 'Factor' }, { k: 'levels', t: 'txt', ph: 'Levels, separated by commas', head: 'Levels (comma-separated)' }],
@@ -1802,18 +1803,18 @@ function menuHTML() {
   for (const s of SECTIONS) {
     h += '<h3>' + s + '</h3>';
     let g = null;
-    for (const t of TOOLS.filter((x) => x.sec === s)) {
+    for (const t of TOOLS.filter((x) => x.sec === s).sort((a, b) => !!a.soon - !!b.soon)) {
       if (t.grp && t.grp !== g) { h += '<h4>' + t.grp + '</h4>'; g = t.grp; }
-      h += '<a href="#' + t.id + '" data-v="' + t.id + '">' + icon(t.icon) + esc(t.title) + '</a>';
+      h += '<a href="#' + t.id + '" data-v="' + t.id + '">' + icon(t.icon) + esc(t.title) + (t.soon ? '<span class="tbd">In preparation</span>' : '') + '</a>';
     }
   }
   return h + '<h3>Simulator</h3><a href="#simulator" data-v="simulator">' + icon('simulator') + 'Experiment simulator<span class="tbd">In preparation</span></a>';
 }
 function homeHTML() {
-  const card = (t) => '<a class="cardlink" href="#' + t.id + '" data-q="' + esc((t.title + ' ' + t.short + ' ' + (t.grp || '')).toLowerCase()) + '"><span class="ic">' + icon(t.icon, 22) + '</span><span><b>' + esc(t.title) + '</b><span>' + esc(t.short) + '</span></span></a>';
+  const card = (t) => '<a class="cardlink' + (t.soon ? ' off' : '') + '" href="#' + t.id + '" data-q="' + esc((t.title + ' ' + t.short + ' ' + (t.grp || '')).toLowerCase()) + '"><span class="ic">' + icon(t.icon, 22) + '</span><span><b>' + esc(t.title) + (t.soon ? ' <span class="tbd">In preparation</span>' : '') + '</b><span>' + esc(t.short) + '</span></span></a>';
   return '<div class="hero"><h1>Make the math part easy.</h1><p>Calculators for the bench and tools to plan experiments. Every answer shows how it was worked out, and your inputs stay in this browser. Always check results against your protocol before you use them.</p>' +
     '<input type="search" class="search" id="q" placeholder="Search, e.g. PBS, dilution, plate" aria-label="Search tools"></div>' +
-    SECTIONS.map((s) => '<h2 class="sect">' + s + '<small>' + (s === S_CALC ? 'quick answers at the bench' : 'plan before you pipette') + '</small></h2><div class="cards">' + TOOLS.filter((t) => t.sec === s).map(card).join('') + '</div>').join('') +
+    SECTIONS.map((s) => '<h2 class="sect">' + s + '<small>' + (s === S_CALC ? 'quick answers at the bench' : 'plan before you pipette') + '</small></h2><div class="cards">' + TOOLS.filter((t) => t.sec === s).sort((a, b) => !!a.soon - !!b.soon).map(card).join('') + '</div>').join('') +
     '<h2 class="sect">Simulator<small>in preparation</small></h2><div class="cards"><a class="cardlink off" href="#simulator"><span class="ic">' + icon('simulator', 22) + '</span><span><b>Experiment simulator <span class="tbd">In preparation</span></b><span>Try an experiment on screen before using real cells and reagents.</span></span></a></div>';
 }
 const fill = (x, what) => x ? esc(x) : '<mark class="todo">' + what + '</mark>';
@@ -1845,7 +1846,10 @@ function route() {
   const tool = TOOLS.find((t) => t.id === h);
   const view = $('#view');
   drawFn = null; roFig.disconnect();
-  if (tool) { renderTool(tool); document.title = tool.title + ' · Lab bench'; }
+  if (tool && tool.soon) {
+    view.innerHTML = '<div class="tbdpage"><span class="pill">In preparation</span><h1>' + esc(tool.title) + '</h1><p>' + esc(tool.short) + ' This tool is being reworked and will be back soon.</p><p><a href="#home">Back to all tools</a></p></div>';
+    document.title = tool.title + ' · Lab bench';
+  } else if (tool) { renderTool(tool); document.title = tool.title + ' · Lab bench'; }
   else if (h === 'simulator') {
     view.innerHTML = '<div class="tbdpage"><span class="pill">In preparation</span><h1>Experiment simulator</h1><p>In preparation. The concept behind Lab Simulator is to try out an experiment on screen, before using real cells and reagents. This might help you save time and other resources.</p><p><a href="#home">Back to all tools</a></p></div>';
     document.title = 'Simulator · Lab bench';

@@ -35,8 +35,8 @@ Double-click **`lab-bench.html`**. It is one file with everything inside, so it 
 
 **Experiment design**
 - Plate maps (6 to 384 wells; rows, columns or randomised; edge wells left out), copy to Excel or CSV
-- Dose-response series with pipetting steps and solvent check
-- Full factorial designs with replicates and randomised run order
+- Dose-response series: in preparation
+- Factorial designs: in preparation
 - Sample size and power for two-group comparisons
 
 **Simulator**: in preparation.
