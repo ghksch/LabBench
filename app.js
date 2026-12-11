@@ -11,7 +11,7 @@ const pct = (x, s = 3) => F(x, s) + ' %';
 const aPct = (n) => ([8, 11, 18].includes(n) || (n >= 80 && n < 90) ? 'an ' : 'a ') + n + ' %';
 
 // ---------- Site owner (Impressum and privacy page) ----------
-// Fill these in before the site goes online.
+// With an empty name, the Impressum link and the hosting part of the privacy page are hidden.
 const OWNER = {
   name: '',
   street: '',
@@ -917,7 +917,7 @@ function homeHTML() {
     SECTIONS.map((s) => '<h2 class="sect">' + s + '<small>' + (s === S_CALC ? 'quick answers at the bench' : 'plan before you pipette') + '</small></h2><div class="cards">' + TOOLS.filter((t) => t.sec === s).sort((a, b) => !!a.soon - !!b.soon).map(card).join('') + '</div>').join('') +
     '<h2 class="sect">Simulator<small>in preparation</small></h2><div class="cards"><a class="cardlink off" href="#simulator"><span class="ic">' + icon('simulator', 22) + '</span><span><b>Experiment simulator <span class="tbd">In preparation</span></b><span>Try an experiment on screen before using real cells and reagents.</span></span></a></div>';
 }
-const fill = (x, what) => x ? esc(x) : '<mark class="todo">' + what + '</mark>';
+const fill = (x, what) => x ? esc(x) : '<mark class="blank">' + what + '</mark>';
 function ownerHTML() {
   return '<p>' + fill(OWNER.name, 'Name') + '<br>' + fill(OWNER.street, 'Street and number') + '<br>' + fill(OWNER.city, 'Postcode and town') + '<br>' + esc(OWNER.country) + '</p>' +
     '<p>Email: ' + (OWNER.email ? '<a href="mailto:' + esc(OWNER.email) + '">' + esc(OWNER.email) + '</a>' : fill('', 'Email address')) + '</p>';

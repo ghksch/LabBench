@@ -139,7 +139,7 @@ details.how div{padding:0 0 12px;font-size:14.5px;overflow-wrap:anywhere}
 .legal h1{font-size:34px;margin:4px 0 14px}
 .legal h2{font-size:18px;margin:26px 0 6px}
 .legal p{line-height:1.6}
-mark.todo{background:#fff4e2;color:#5a3300;border:1px dashed #e07b00;border-radius:4px;padding:0 4px}
+mark.blank{background:#fff4e2;color:#5a3300;border:1px dashed #e07b00;border-radius:4px;padding:0 4px}
 .rbar{display:none}
 .hide{display:none!important}
 @media(max-width:1080px){.tool{grid-template-columns:minmax(0,1fr)}.result{position:static}}

@@ -1,4 +1,4 @@
-# lab-calcs
+# Lab bench
 
 Lab calculators and experiment design for biochemistry and cell biology.
 
@@ -40,10 +40,6 @@ Double-click **`lab-bench.html`**. It is one file with everything inside, so it 
 - Sample size and power for two-group comparisons
 
 **Simulator**: in preparation.
-
-## Before putting it online
-
-Fill in the `OWNER` details at the top of `app.js` (name, address, email, hosting provider). Until a name is filled in, the Impressum link stays hidden and the Privacy page leaves out the contact and hosting parts, which only matter for a website. Then run `npm run build`.
 
 ## Sources for reference values
 
