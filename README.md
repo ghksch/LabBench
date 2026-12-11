@@ -6,7 +6,7 @@ Results are a planning aid: check them against your protocol before use. No warr
 
 ## Open it
 
-No installation needed, just a web browser.
+No installation needed, just a web browser. 👾
 
 1. On this page, click the green **Code** button, then **Download ZIP**.
 2. Extract the zip: right-click it and choose **Extract all** (Windows), or double-click it (Mac).
