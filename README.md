@@ -1,18 +1,24 @@
-# Lab bench
+# Lab bench 
 
 Lab calculators and experiment design for biochemistry and cell biology.
 
 Results are a planning aid: check them against your protocol before use. No warranty is given for correctness.
 
-## Open it
+## Open it 🪐
 
 No installation needed, just a web browser. 👾
+
+Shortcut: click lab-bench.html in the file list above, then the Download raw file button (the arrow at the top right of the file). That one file is all you need."
+
+Or
 
 1. On this page, click the green **Code** button, then **Download ZIP**.
 2. Extract the zip: right-click it and choose **Extract all** (Windows), or double-click it (Mac).
 3. Open the extracted folder and double-click **`lab-bench.html`**. It opens in your browser and works without internet.
 
-Your inputs are saved in your browser, so they are still there the next time you open the file in the same browser.
+Your inputs should be saved in your browser, so they should still be there the next time you open the file in the same browser. 
+
+Happy calculating! 🦑
 
 **For developers:** `index.html` loads the source files separately. After changing them, run `npm run build` to refresh `lab-bench.html`, and `npm test` to run the checks (needs Node.js).
 
@@ -28,7 +34,7 @@ Your inputs are saved in your browser, so they are still there the next time you
 | `build.js` | Makes `lab-bench.html` by inlining the CSS and scripts. |
 | `test/calc.test.js` | 86 checks against textbook and reference answers. Run `npm test` (needs Node.js). |
 
-## Tools
+## Tools 🧮
 
 **Calculators**
 1. Weigh powder from molecular weight (and the reverse)
@@ -40,7 +46,7 @@ Your inputs are saved in your browser, so they are still there the next time you
 7. DNA/RNA and protein concentration from absorbance
 
 **Experiment design**
-- Plate maps (6 to 384 wells; rows, columns or randomised; edge wells left out), copy to Excel or CSV
+- Plate maps (6 to 384 wells; rows, columns or randomised; edge wells left out), you can copy to Excel or CSV
 - Dose-response series: in preparation
 - Factorial designs: in preparation
 - Sample size and power for two-group comparisons
