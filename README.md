@@ -6,9 +6,17 @@ Results are a planning aid: check them against your protocol before use. No warr
 
 ## Open it
 
-Double-click **`lab-bench.html`**. It is one file with everything inside, so it works even straight from a downloaded zip and without internet.
+No installation needed, just a web browser.
 
-`index.html` is the developer version: it needs the other files next to it, so extract the zip first. After changing the source files, run `npm run build` to refresh `lab-bench.html`.
+1. On this page, click the green **Code** button, then **Download ZIP**.
+2. Extract the zip: right-click it and choose **Extract all** (Windows), or double-click it (Mac).
+3. Open the extracted folder and double-click **`lab-bench.html`**. It opens in your browser and works without internet.
+
+**Shortcut:** click `lab-bench.html` in the file list above, then the **Download raw file** button (the arrow at the top right of the file). That one file is all you need.
+
+Your inputs are saved in your browser, so they are still there the next time you open the file in the same browser.
+
+**For developers:** `index.html` loads the source files separately. After changing them, run `npm run build` to refresh `lab-bench.html`, and `npm test` to run the checks (needs Node.js).
 
 ## What's in it
 
