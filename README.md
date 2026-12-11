@@ -53,7 +53,7 @@ Happy calculating! 🦑
 
 **Simulator**: in preparation.
 
-## Sources for reference values
+## Sources for reference values 🧾
 
 - Vessel areas and HeLa confluent counts: Thermo Fisher, "Useful numbers for cell culture".
 - Nucleic acid molecular weights: NEB formulas.
