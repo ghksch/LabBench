@@ -1,4 +1,4 @@
-# <img src="logo.png" width="40"> # Lab bench
+# <img src="logo.png" width="30"> Lab bench
 
 Lab calculators and experiment design for biochemistry and cell biology.
 
