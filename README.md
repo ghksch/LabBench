@@ -12,8 +12,6 @@ No installation needed, just a web browser. 👾
 2. Extract the zip: right-click it and choose **Extract all** (Windows), or double-click it (Mac).
 3. Open the extracted folder and double-click **`lab-bench.html`**. It opens in your browser and works without internet.
 
-**Shortcut:** click `lab-bench.html` in the file list above, then the **Download raw file** button (the arrow at the top right of the file). That one file is all you need: the styles, scripts and font are built into it. (Only `index.html` needs the other files.)
-
 Your inputs are saved in your browser, so they are still there the next time you open the file in the same browser.
 
 **For developers:** `index.html` loads the source files separately. After changing them, run `npm run build` to refresh `lab-bench.html`, and `npm test` to run the checks (needs Node.js).
