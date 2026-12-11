@@ -1,4 +1,4 @@
-# Lab bench 
+# Lab bench
 
 Lab calculators and experiment design for biochemistry and cell biology.
 
@@ -8,7 +8,7 @@ Results are a planning aid: check them against your protocol before use. No warr
 
 No installation needed, just a web browser. 👾
 
-Shortcut: click lab-bench.html in the file list above, then the Download raw file button (the arrow at the top right of the file). That one file is all you need."
+Shortcut: click lab-bench.html in the file list above, then the Download raw file button (the arrow at the top right of the file). That one file is all you need.
 
 Or
 
